@@ -190,13 +190,21 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 5: Backend Servisi Geliştirme (FastAPI)
 
-### - [ ] Adım 5.1: FastAPI İskeleti, Veritabanı ve Manuel Görüntü Kontrolü
+### - [x] Adım 5.1: FastAPI İskeleti, Veritabanı ve Manuel Görüntü Kontrolü
 - **Ne Yapılacak?**
   FastAPI uygulamasını, CORS ayarlarını, SQLite kayıt tablosunu (`database.py`) ve tek bir şişe fotoğrafı yükleyip anında kusur analizi yaptıran `POST /api/inspect` uç noktasını geliştireceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - `backend/app/` altında 3 temiz modül oluşturduk:
+    - [backend/app/schemas.py](backend/app/schemas.py): Pydantic istek/yanıt veri modelleri (`HealthResponse`, `InspectionRecord`, `StatsResponse`).
+    - [backend/app/database.py](backend/app/database.py): SQLite kayıt tablosu (`backend/outputs/ivai.db`) ve orijinal/ısı haritası/bindirme görsellerini `backend/outputs/captures/` altına kaydeden `InspectionStorage` sınıfı.
+    - [backend/app/main.py](backend/app/main.py): CORS destekli FastAPI sunucusu ve uç noktaları (`GET /api/health`, `POST /api/inspect`, `GET /api/inspections`, `GET /api/inspections/{id}`, `GET /api/stats`, `DELETE /api/inspections`, statik `/captures/...`).
+  - Gerçek HTTP istekleriyle uçtan uca test ettik:
+    - Sağlam şişe → `GOOD (0.3174)`, Büyük kırık → `DEFECTIVE (0.9167)`, Kirlilik → `DEFECTIVE (0.7183)` — her biri GPU'da **`~78 ms`** içinde analiz edilip SQLite'a ve `/captures/` altına kaydedildi!
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Model Serving (Modeli Servis Etmek) & `lifespan`:** Derin öğrenme modellerini (220 MB PatchCore + YOLO) her HTTP isteğinde yeniden yüklemek saniyeler sürerdi. FastAPI'nin `lifespan` yaşam döngüsüyle modelleri sunucu açılırken **yalnızca 1 kez** GPU belleğine yüklüyoruz; sonrasında her fotoğraf **`~78 ms`** gibi şimşek hızında cevap dönüyor!
+  - **GPU Kilidi (`threading.Lock`):** Aynı anda iki istek gelirse ekran kartında bellek çakışması olmaması için tahmin bloğunu güvenli kilitle (`inference_lock`) koruduk.
+  - **CORS nedir?** Angular tarayıcıda `localhost:4200` portunda, FastAPI ise `localhost:8000` portunda çalışır. Tarayıcı güvenlik nedeniyle farklı portlar arası iletişimi engeller; `CORSMiddleware` ekleyerek Angular'ın API'mizle sorunsuz konuşmasına izin verdik.
+  - **Swagger UI (`/docs`):** FastAPI, yazdığımız Pydantic şemalarından otomatik interaktif test arayüzü üretir — frontend'i yazmadan bile tarayıcıdan fotoğraf yükleyip modelimizi test edebiliriz!
 
 ### - [ ] Adım 5.2: Canlı Üretim Bandı Akışı ve İstatistik API'leri
 - **Ne Yapılacak?**
