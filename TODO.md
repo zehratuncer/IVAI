@@ -137,14 +137,20 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 4: Aşama 2 — Üretim Bandı Simülasyonu ve Ürün Tespiti (OpenCV + YOLO)
 
-### - [ ] Adım 4.1: Üretim Bandı Videosu ve YOLO Eğitim Verisi Üretimi (`04_generate_conveyor.py`)
+### - [x] Adım 4.1: Üretim Bandı Videosu ve YOLO Eğitim Verisi Üretimi (`04_generate_conveyor.py`)
 - **Ne Yapılacak?**
   1) MVTec test şişelerinden hareketli, gerçekçi bir üretim bandı videosu (`conveyor_demo.mp4`) üreteceğiz.
   2) YOLO'nun tepeden şişe tespitini öğrenmesi için otomatik etiketli (bounding box) sentetik eğitim görüntüleri hazırlayacağız.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/04_generate_conveyor.py](backend/ml/04_generate_conveyor.py) scriptini yazıp çalıştırdık.
+  - **1) Üretim Bandı Videosu:** Modelin eğitimde *hiç görmediği* 24 test şişesinden (12 sağlam + 4 büyük kırık + 4 küçük kırık + 4 kirlilik) oluşan **`1280x720` @ 30 FPS**, **63.2 saniyelik** (`1895` kare, `11.37 MB`) hareketli konveyör bandı videosu ürettik (`backend/data/videos/conveyor_demo.mp4`) ve gerçek etiket sırasını `conveyor_demo_manifest.json` olarak kaydettik.
+  - **2) Sentetik YOLO Eğitim Verisi:** Sadece `train/good` şişelerini kullanarak **160 eğitim + 40 doğrulama** görüntüsü (`640x360`), otomatik piksel hassasiyetinde YOLO etiket dosyaları (`.txt`) ve `dataset.yaml` yapılandırmasını oluşturduk (`backend/data/yolo_dataset/`).
+  - Önizleme görselini `backend/outputs/04_conveyor_preview.png` olarak kaydettik.
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Veri Sızıntısını (Data Leakage) Önlemek:** YOLO eğitim verisinde *sadece* `train/good` şişelerini, demo videosunda ise *sadece* `test/` şişelerini kullandık. Böylece sistemin gerçek başarısını dürüstçe test edebiliriz.
+  - **Negatif Örnekler (Boş Bant):** YOLO eğitim görsellerinin %10'unu **şişesiz (boş bant)** ürettik. Neden? Çünkü sadece şişeli görüntü gösterirsen, model boş bantta bile hayali bir kutu çizmeye çalışabilir (*False Positive*). Boş bant göstermek modele *"Ürün yoksa sessiz kal"* disiplinini öğretir.
+  - **YOLO Etiket Formatı (`.txt`):** Her kutu tek bir satırda 5 sayıyla saklanır: `sınıf_id x_merkez y_merkez genişlik yükseklik` — koordinatların hepsi `0` ile `1` arasında normalize edilmiştir. Bu sayede `640x360` üzerinde eğitilen YOLO modeli, `1280x720` HD videoda bile birebir doğru koordinat verir!
+  - **Arkadan Aydınlatmalı (Backlit) Beyaz Bant & Domain Uyumu:** Gerçek şişe fabrikalarında cam çatlaklarını net görmek için alttan aydınlatmalı beyaz bant kullanılır. Biz de bu sahneyi kurarak hem gerçekçi bir bant elde ettik hem de PatchCore'un eğitim arka planıyla %100 uyum (sıfır Domain Shift) sağladık.
 
 ### - [ ] Adım 4.2: Tepeden Şişe Tespiti için YOLO Eğitimi (`05_train_yolo.py`)
 - **Ne Yapılacak?**
