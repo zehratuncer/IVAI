@@ -43,25 +43,52 @@
   <main class="main-grid">
     <!-- Canlı KPI Kartları -->
     <section class="kpi-strip">
-      <article class="kpi-card">
-        <span class="kpi-label">TOPLAM DENETİM</span>
+      <article class="kpi-card has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">TOPLAM DENETİM</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
         <strong class="kpi-value mono">{{ stats().total }}</strong>
         <span class="kpi-hint">Kayıtlı şişe sayısı</span>
+        <div class="kpi-tooltip" role="tooltip">
+          Üretim bandından geçerek veya manuel fotoğraf yüklenerek yapay zekâ tarafından kontrol edilen toplam şişe sayısı.
+        </div>
       </article>
-      <article class="kpi-card good">
-        <span class="kpi-label">SAĞLAM (GOOD)</span>
+
+      <article class="kpi-card good has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">SAĞLAM (GOOD)</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
         <strong class="kpi-value mono">{{ stats().good }}</strong>
         <span class="kpi-hint">Kalite onaylı ürün</span>
+        <div class="kpi-tooltip" role="tooltip">
+          Kusur skoru belirlenen eşik değerinin altında kalan; kırık, çatlak veya leke tespit edilmeyen kalite onaylı şişeler.
+        </div>
       </article>
-      <article class="kpi-card defect">
-        <span class="kpi-label">KUSURLU (DEFECTIVE)</span>
+
+      <article class="kpi-card defect has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">KUSURLU (DEFECTIVE)</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
         <strong class="kpi-value mono">{{ stats().defective }}</strong>
         <span class="kpi-hint">Kırık / çatlak / kirlilik</span>
+        <div class="kpi-tooltip" role="tooltip">
+          PatchCore modeli tarafından kırık, çatlak veya yabancı madde/leke tespit edilen ve hattan ayrılması gereken şişeler.
+        </div>
       </article>
-      <article class="kpi-card cyan">
-        <span class="kpi-label">HATA ORANI</span>
+
+      <article class="kpi-card cyan has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">KUSUR ORANI (FİRE)</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
         <strong class="kpi-value mono">%{{ stats().defect_rate.toFixed(1) }}</strong>
         <span class="kpi-hint">Ort. GPU süresi: {{ stats().avg_inference_ms.toFixed(1) }} ms</span>
+        <div class="kpi-tooltip" role="tooltip">
+          Kontrol edilen şişelerin yüzde kaçının kusurlu çıktığını gösterir (Kusurlu ÷ Toplam). Yapay zekânın hata oranı değil, üretim bandının fire oranıdır.
+        </div>
       </article>
     </section>
 
