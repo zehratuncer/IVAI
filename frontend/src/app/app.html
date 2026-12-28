@@ -1,0 +1,109 @@
+<div class="dashboard-shell">
+  <!-- Üst Endüstriyel Kontrol Çubuğu -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="pulse-ring"></span>
+        <span class="brand-glyph">IV</span>
+      </div>
+      <div class="brand-text">
+        <h1>Industrial Vision AI</h1>
+        <span class="brand-sub">Akıllı Kalite Kontrol Paneli • Bottle Inspection Line #01</span>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div class="status-pill" [class.online]="apiOnline()" [class.offline]="!apiOnline()">
+        <span class="dot"></span>
+        <span>API: {{ apiOnline() ? 'BAĞLI' : 'KAPALI' }}</span>
+      </div>
+
+      <div class="status-pill" [class.online]="wsConnected()" [class.offline]="!wsConnected()">
+        <span class="dot"></span>
+        <span>WS: {{ wsConnected() ? 'CANLI' : 'BEKLİYOR' }}</span>
+      </div>
+
+      @if (health(); as h) {
+        <div class="hw-pill mono">
+          GPU: {{ h.device.toUpperCase() }} • YOLO11n + PatchCore
+        </div>
+      }
+
+      <button class="btn-ghost" type="button" (click)="refreshSystemState()">
+        ↻ Yenile
+      </button>
+    </div>
+  </header>
+
+  <!-- Bağlantı Uyarısı (Backend kapalıysa) -->
+  @if (lastSyncError(); as err) {
+    <div class="alert-banner">
+      <strong>Bağlantı Bekleniyor:</strong> {{ err }}
+    </div>
+  }
+
+  <!-- Ana İçerik Yerleşimi (Adım 6.2 & 6.3 Modülleri İçin Hazır Grid) -->
+  <main class="main-grid">
+    <!-- KPI Şeridi -->
+    <section class="kpi-strip">
+      <article class="kpi-card">
+        <span class="kpi-label">TOPLAM DENETİM</span>
+        <strong class="kpi-value mono">{{ stats().total }}</strong>
+        <span class="kpi-hint">Kayıtlı şişe sayısı</span>
+      </article>
+      <article class="kpi-card good">
+        <span class="kpi-label">SAĞLAM (GOOD)</span>
+        <strong class="kpi-value mono">{{ stats().good }}</strong>
+        <span class="kpi-hint">Kalite onaylı ürün</span>
+      </article>
+      <article class="kpi-card defect">
+        <span class="kpi-label">KUSURLU (DEFECTIVE)</span>
+        <strong class="kpi-value mono">{{ stats().defective }}</strong>
+        <span class="kpi-hint">Kırık / çatlak / kirlilik</span>
+      </article>
+      <article class="kpi-card cyan">
+        <span class="kpi-label">HATA ORANI</span>
+        <strong class="kpi-value mono">%{{ stats().defect_rate.toFixed(1) }}</strong>
+        <span class="kpi-hint">Ort. süre: {{ stats().avg_inference_ms.toFixed(1) }} ms</span>
+      </article>
+    </section>
+
+    <!-- İki Sütunlu Kontrol Odası Yerleşimi -->
+    <section class="workspace-columns">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Canlı Üretim Bandı Kamerası</h2>
+          <span class="badge-chip mono">Adım 6.2</span>
+        </div>
+        <div class="shell-placeholder">
+          <div class="placeholder-icon">📹</div>
+          <h3>Canlı MJPEG Akışı &amp; Kontrol Alanı Hazır</h3>
+          <p>
+            Bir sonraki adımda (Adım 6.2) buraya canlı YOLO + PatchCore video akışı,
+            Başlat / Duraklat / Sıfırla butonları, hız ve eşik (threshold) sürgüleri eklenecek.
+          </p>
+          @if (streamStatus(); as st) {
+            <div class="mini-telemetry mono">
+              Video: {{ st.video_name }} • Toplam Kare: {{ st.total_frames }} • Varsayılan Eşik: {{ st.threshold }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Manuel Fotoğraf Testi &amp; Geçmiş Kayıtlar</h2>
+          <span class="badge-chip mono">Adım 6.2 &amp; 6.3</span>
+        </div>
+        <div class="shell-placeholder">
+          <div class="placeholder-icon">🧪</div>
+          <h3>Sürükle-Bırak Test &amp; Isı Haritası İnceleme</h3>
+          <p>
+            Adım 6.2'de tekil fotoğraf yükleme test paneli, Adım 6.3'te ise filtrelenebilir
+            kalite kontrol geçmişi tablosu, yan yana ısı haritası modalı ve canlı skor grafiği eklenecek.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

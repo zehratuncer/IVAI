@@ -227,13 +227,19 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 6: Kalite Kontrol Paneli (Angular Dashboard)
 
-### - [ ] Adım 6.1: Angular Projesini Kurma ve Temel Dashboard İskeleti
+### - [x] Adım 6.1: Angular Projesini Kurma ve Temel Dashboard İskeleti
 - **Ne Yapılacak?**
   `frontend/` altında Angular projesini oluşturup FastAPI servisine bağlanacak API servisini ve modern endüstriyel kontrol paneli yerleşimini (layout) kuracağız.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - Angular CLI 22 ile `frontend/` altında modern **standalone + Signals** mimarili Angular projesini kurduk.
+  - [frontend/src/app/models/inspection.model.ts](frontend/src/app/models/inspection.model.ts) içinde FastAPI'nin tüm Pydantic şemalarıyla birebir eşleşen TypeScript arayüzlerini tanımladık.
+  - [frontend/src/app/services/ivai-api.service.ts](frontend/src/app/services/ivai-api.service.ts) içinde hem tüm REST uç noktalarını (`HttpClient`) hem de otomatik yeniden bağlanan canlı **WebSocket (`/ws/events`)** bağlantısını yöneten servisi yazdık.
+  - [frontend/src/styles.scss](frontend/src/styles.scss) ve [frontend/src/app/app.html](frontend/src/app/app.html) / [app.scss](frontend/src/app/app.scss) ile koyu endüstriyel kontrol odası (Dark SCADA) tema iskeletini kurduk: canlı API/WS bağlantı rozetleri, GPU donanım göstergesi, 4'lü KPI şeridi ve 2 sütunlu panel yerleşimi.
+  - `npm run build` ile sıfır hata ile derlendiğini doğruladık.
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Angular Signals (`signal()`) nedir?** Modern Angular'da ekranı güncelleyen reaktif veri kaplarıdır. WebSocket'ten yeni bir şişe verisi geldiğinde `this.stats.set(...)` dediğimiz an ilgili KPI kartı ekstra kod yazmadan milisaniyeler içinde güncellenir.
+  - **Tip Güvenli Sözleşme (Pydantic ↔ TypeScript):** Backend'deki Python şemalarıyla frontend'deki TypeScript `interface`'lerini birebir eşleştirerek *"alan adını yanlış yazdım"* türü çalışma zamanı hatalarını en baştan engelledik.
+  - **Otomatik Yeniden Bağlanan WebSocket:** FastAPI sunucusunu yeniden başlattığında Angular 3 saniye sonra WebSocket'e kendiliğinden tekrar bağlanır; kullanıcıya sayfa yeniletmeye gerek kalmaz.
 
 ### - [ ] Adım 6.2: Canlı Bant İzleme, KPI Kartları ve Manuel Test Alanı
 - **Ne Yapılacak?**
