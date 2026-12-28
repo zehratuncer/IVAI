@@ -1,62 +1,124 @@
 """
-Adım 5.1: Industrial Vision AI (IVAI) — FastAPI Backend Servisi
+Adım 5.1 & 5.2: Industrial Vision AI (IVAI) — FastAPI Backend Servisi
 
-Bu servis eğittiğimiz YOLO11n + PatchCore modellerini web API'sine dönüştürür:
+Uç Noktalar:
 - GET  /api/health              : Sistem ve GPU / model sağlık durumu
 - POST /api/inspect             : Tekil şişe fotoğrafı yükleyip anında kusur + ısı haritası analizi
 - GET  /api/inspections         : Geçmiş kalite kontrol kayıtları (filtrelemeli)
 - GET  /api/inspections/{id}    : Tek bir kaydın detayları
 - GET  /api/stats               : Anlık özet istatistikler (Toplam, Sağlam, Kusurlu, Hata %)
 - DELETE /api/inspections       : Kayıt geçmişini sıfırlama
-- GET  /captures/{filename}     : Kaydedilen orijinal/ısı haritası/bindirme görselleri
+- GET  /api/stream/video        : Canlı işaretli üretim bandı video akışı (MJPEG)
+- GET  /api/stream/status       : Akış durumu (çalışıyor/duraklatıldı, FPS, ilerleme %, eşik, hız)
+- POST /api/stream/start        : Üretim bandını başlat / devam ettir
+- POST /api/stream/pause        : Üretim bandını duraklat
+- POST /api/stream/reset        : Videoyu başa sar (opsiyonel geçmiş temizleme)
+- POST /api/stream/config       : Canlı eşik (threshold), hız (speed) ve döngü (loop) ayarı
+- WS   /ws/events               : Gerçek zamanlı WebSocket bildirimleri (yeni şişe, durum, istatistik)
+- GET  /captures/{filename}     : Kaydedilen orijinal / ısı haritası / bindirme görselleri
 
 Çalıştırmak için (proje kökünden):
-    backend/venv/Scripts/python.exe -m uvicorn backend.app.main:app --reload --port 8000
-Swagger API Dokümantasyonu:
-    http://127.0.0.1:8000/docs
+    backend/venv/Scripts/python.exe -m uvicorn backend.app.main:app --port 8000
 """
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 import threading
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.database import CAPTURES_DIR, InspectionStorage
-from backend.app.schemas import HealthResponse, InspectionRecord, MessageResponse, StatsResponse
+from backend.app.schemas import (
+    HealthResponse,
+    InspectionRecord,
+    MessageResponse,
+    StatsResponse,
+    StreamConfigRequest,
+    StreamStatusResponse,
+)
+from backend.app.stream_manager import ConveyorStreamManager
 from backend.ml.pipeline import QualityInspectionPipeline
 
-# Uygulama genelinde tek bir AI hattı (model belleğe 1 kez yüklenir!) ve GPU kilidi
+# Uygulama genelinde paylaşılan nesneler
 pipeline: QualityInspectionPipeline | None = None
+stream_manager: ConveyorStreamManager | None = None
 storage = InspectionStorage()
 inference_lock = threading.Lock()
 DEFAULT_THRESHOLD = 0.50
 
 
+class WebSocketHub:
+    """Bağlı tüm Angular istemcilerine arka plan thread'inden güvenli canlı bildirim gönderir."""
+
+    def __init__(self) -> None:
+        self._connections: set[WebSocket] = set()
+        self._loop: asyncio.AbstractEventLoop | None = None
+
+    def set_loop(self, loop: asyncio.AbstractEventLoop) -> None:
+        self._loop = loop
+
+    async def connect(self, ws: WebSocket) -> None:
+        await ws.accept()
+        self._connections.add(ws)
+
+    def disconnect(self, ws: WebSocket) -> None:
+        self._connections.discard(ws)
+
+    async def broadcast_async(self, payload: dict) -> None:
+        dead: list[WebSocket] = []
+        for ws in list(self._connections):
+            try:
+                await ws.send_json(payload)
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            self._connections.discard(ws)
+
+    def broadcast_threadsafe(self, payload: dict) -> None:
+        if self._loop is None or not self._connections:
+            return
+        asyncio.run_coroutine_threadsafe(self.broadcast_async(payload), self._loop)
+
+
+ws_hub = WebSocketHub()
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Sunucu açılırken YOLO + PatchCore modellerini GPU'ya 1 kez yükler."""
-    global pipeline
+    """Sunucu açılırken YOLO + PatchCore modellerini ve canlı bant yöneticisini başlatır."""
+    global pipeline, stream_manager
+    ws_hub.set_loop(asyncio.get_running_loop())
+
     print("[IVAI API] AI modelleri (YOLO11n + PatchCore) yükleniyor...")
     pipeline = QualityInspectionPipeline()
-    print(f"[IVAI API] Modeller hazır! Cihaz: {pipeline.device.upper()}")
+    stream_manager = ConveyorStreamManager(
+        pipeline=pipeline,
+        storage=storage,
+        inference_lock=inference_lock,
+        on_event=ws_hub.broadcast_threadsafe,
+    )
+    print(f"[IVAI API] Modeller ve canlı akış yöneticisi hazır! Cihaz: {pipeline.device.upper()}")
     yield
     print("[IVAI API] Sunucu kapatılıyor...")
+    if stream_manager is not None:
+        stream_manager.shutdown()
 
 
 app = FastAPI(
     title="Industrial Vision AI (IVAI) — Kalite Kontrol API",
-    description="YOLO11n (Ürün Tespiti) + PatchCore (Kusur Tespiti) tabanlı akıllı kalite kontrol servisi.",
-    version="1.0.0",
+    description="YOLO11n (Ürün Tespiti) + PatchCore (Kusur Tespiti) tabanlı canlı akıllı kalite kontrol servisi.",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
-# Angular (http://localhost:4200) ve geliştirme ortamları için CORS izni
+# Angular (http://localhost:4200) için CORS izni
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:4200", "http://127.0.0.1:4200", "*"],
@@ -65,9 +127,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Yakalanan şişe görsellerini ve ısı haritalarını tarayıcıya statik dosya olarak sun
+# Yakalanan şişe görsellerini ve ısı haritalarını statik dosya olarak sun
 CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/captures", StaticFiles(directory=str(CAPTURES_DIR)), name="captures")
+
+
+# ---------------------------------------------------------------------------
+# Sistem & Manuel Kalite Kontrol Uç Noktaları
+# ---------------------------------------------------------------------------
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["Sistem"])
@@ -78,7 +145,7 @@ def health_check() -> HealthResponse:
         device=pipeline.device if pipeline else "not_loaded",
         yolo_loaded=pipeline is not None,
         patchcore_loaded=pipeline is not None,
-        default_threshold=DEFAULT_THRESHOLD,
+        default_threshold=stream_manager.threshold if stream_manager else DEFAULT_THRESHOLD,
     )
 
 
@@ -120,6 +187,11 @@ async def inspect_bottle_image(
         heatmap_bgr=result.heatmap_bgr,
         overlay_bgr=result.overlay_bgr,
     )
+
+    # Manuel kontrol sonucunu da WebSocket üzerinden dashboard'a anında yansıt
+    await ws_hub.broadcast_async(
+        {"type": "inspection", "record": record, "stats": storage.get_stats()}
+    )
     return InspectionRecord(**record)
 
 
@@ -152,7 +224,91 @@ def get_stats() -> StatsResponse:
 
 
 @app.delete("/api/inspections", response_model=MessageResponse, tags=["Kayıtlar"])
-def clear_inspections() -> MessageResponse:
+async def clear_inspections() -> MessageResponse:
     """Veritabanındaki tüm kontrol kayıtlarını ve yakalanan görselleri temizler."""
     deleted = storage.clear_all()
+    if pipeline is not None:
+        with inference_lock:
+            pipeline.reset_tracker(reset_counters=True)
+    await ws_hub.broadcast_async({"type": "cleared", "stats": storage.get_stats()})
     return MessageResponse(message="Tüm kalite kontrol kayıtları temizlendi.", deleted_count=deleted)
+
+
+# ---------------------------------------------------------------------------
+# Canlı Üretim Bandı Akışı (MJPEG + Kontrol + WebSocket)
+# ---------------------------------------------------------------------------
+
+
+def _require_stream() -> ConveyorStreamManager:
+    if stream_manager is None:
+        raise HTTPException(status_code=503, detail="Canlı akış yöneticisi henüz hazır değil.")
+    return stream_manager
+
+
+@app.get("/api/stream/video", tags=["Canlı Akış"])
+def stream_video():
+    """İşaretli canlı üretim bandı görüntüsünü MJPEG formatında tarayıcıya aktarır."""
+    mgr = _require_stream()
+    return StreamingResponse(
+        mgr.iter_mjpeg(),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+    )
+
+
+@app.get("/api/stream/status", response_model=StreamStatusResponse, tags=["Canlı Akış"])
+def stream_status() -> StreamStatusResponse:
+    """Canlı üretim bandının çalışma durumunu, FPS ve ayarlarını döner."""
+    return StreamStatusResponse(**_require_stream().get_status())
+
+
+@app.post("/api/stream/start", response_model=StreamStatusResponse, tags=["Canlı Akış"])
+def stream_start() -> StreamStatusResponse:
+    """Üretim bandı canlı denetimini başlatır veya duraklatıldıysa devam ettirir."""
+    return StreamStatusResponse(**_require_stream().start())
+
+
+@app.post("/api/stream/pause", response_model=StreamStatusResponse, tags=["Canlı Akış"])
+def stream_pause() -> StreamStatusResponse:
+    """Üretim bandı canlı denetimini duraklatır."""
+    return StreamStatusResponse(**_require_stream().pause())
+
+
+@app.post("/api/stream/reset", response_model=StreamStatusResponse, tags=["Canlı Akış"])
+def stream_reset(
+    clear_history: bool = Query(default=False, description="True ise geçmiş SQLite kayıtlarını da siler")
+) -> StreamStatusResponse:
+    """Üretim bandı videosunu başa sarar."""
+    return StreamStatusResponse(**_require_stream().reset(clear_history=clear_history))
+
+
+@app.post("/api/stream/config", response_model=StreamStatusResponse, tags=["Canlı Akış"])
+def stream_config(config: StreamConfigRequest) -> StreamStatusResponse:
+    """Çalışma sırasında eşik değerini (threshold), oynatma hızını (speed) veya döngüyü günceller."""
+    return StreamStatusResponse(
+        **_require_stream().update_config(
+            threshold=config.threshold, speed=config.speed, loop=config.loop
+        )
+    )
+
+
+@app.websocket("/ws/events")
+async def websocket_events(ws: WebSocket):
+    """Angular paneline yeni kontrol edilen şişeleri ve durum değişikliklerini anlık iter."""
+    await ws_hub.connect(ws)
+    try:
+        # Bağlanır bağlanmaz mevcut özet durumu ve istatistikleri gönder
+        await ws.send_json(
+            {
+                "type": "init",
+                "status": stream_manager.get_status() if stream_manager else None,
+                "stats": storage.get_stats(),
+            }
+        )
+        while True:
+            # İstemciden gelen ping/keepalive mesajlarını dinle
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        ws_hub.disconnect(ws)
+    except Exception:
+        ws_hub.disconnect(ws)
