@@ -1,0 +1,140 @@
+<section class="panel-card history-card">
+  <div class="panel-header">
+    <div class="header-left">
+      <h2>{{ i18n.t().historyTitle }}</h2>
+      <span class="sub-hint">{{ i18n.t().historySub }}</span>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="filter-pills">
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'ALL'"
+          (click)="activeFilter.set('ALL')"
+        >
+          {{ i18n.t().filterAll }} ({{ records().length }})
+        </button>
+        <button
+          type="button"
+          class="good-tab"
+          [class.active]="activeFilter() === 'GOOD'"
+          (click)="activeFilter.set('GOOD')"
+        >
+          {{ i18n.t().filterGood }} ({{ goodCount() }})
+        </button>
+        <button
+          type="button"
+          class="defect-tab"
+          [class.active]="activeFilter() === 'DEFECTIVE'"
+          (click)="activeFilter.set('DEFECTIVE')"
+        >
+          {{ i18n.t().filterDefect }} ({{ defectCount() }})
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn-mini"
+        [disabled]="filteredRecords().length === 0"
+        (click)="exportCsv()"
+      >
+        ⬇ {{ i18n.t().btnCsv }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-mini danger"
+        [disabled]="records().length === 0"
+        (click)="clearRequested.emit()"
+      >
+        🗑 {{ i18n.t().btnClear }}
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    @if (filteredRecords().length > 0) {
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>{{ i18n.t().colPreview }}</th>
+            <th>{{ i18n.t().colRecord }}</th>
+            <th>{{ i18n.t().colVerdict }}</th>
+            <th>{{ i18n.t().colScore }}</th>
+            <th>{{ i18n.t().colYolo }}</th>
+            <th>{{ i18n.t().colGpuTime }}</th>
+            <th>{{ i18n.t().colTime }}</th>
+            <th>{{ i18n.t().colDetail }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rec of filteredRecords(); track rec.id) {
+            <tr
+              [class.row-defect]="rec.is_defective"
+              (click)="recordSelected.emit(rec)"
+            >
+              <td>
+                <img
+                  class="row-thumb"
+                  [class.defect]="rec.is_defective"
+                  [src]="api.resolveMediaUrl(rec.overlay_url)"
+                  alt="Bottle preview"
+                  loading="lazy"
+                />
+              </td>
+              <td>
+                <div class="id-cell">
+                  <strong class="mono">#{{ rec.id }}</strong>
+                  <span class="source-chip mono">
+                    {{ rec.source === 'conveyor' ? i18n.t().sourceBelt + ' #' + rec.track_id : i18n.t().sourceManualShort }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
+                  {{ rec.is_defective ? i18n.t().verdictDefective : i18n.t().verdictGood }}
+                </span>
+              </td>
+              <td>
+                <div class="score-cell">
+                  <div class="mini-bar">
+                    <div
+                      class="mini-fill"
+                      [class.defect]="rec.is_defective"
+                      [style.width.%]="rec.anomaly_score * 100"
+                    ></div>
+                    <div class="mini-pin" [style.left.%]="rec.threshold * 100"></div>
+                  </div>
+                  <span class="mono score-num">
+                    {{ rec.anomaly_score.toFixed(3) }}
+                    <small>/ {{ rec.threshold.toFixed(2) }}</small>
+                  </span>
+                </div>
+              </td>
+              <td class="mono">%{{ (rec.yolo_confidence * 100).toFixed(1) }}</td>
+              <td class="mono">{{ rec.inference_ms.toFixed(1) }} ms</td>
+              <td class="mono time-col">{{ formatTime(rec.created_at) }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn-inspect"
+                  (click)="$event.stopPropagation(); recordSelected.emit(rec)"
+                >
+                  🔍 {{ i18n.t().btnInspect }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="empty-table">
+        @if (records().length === 0) {
+          {{ i18n.t().emptyHistory }}
+        } @else {
+          {{ i18n.t().emptyFiltered }}
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,159 @@
+<div class="dashboard-shell">
+  <!-- Üst Endüstriyel Kontrol Çubuğu -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <img class="brand-logo" src="ivai-icon.svg" alt="Industrial Vision AI Logo" />
+      </div>
+      <div class="brand-text">
+        <h1>Industrial Vision AI</h1>
+        <span class="brand-sub">{{ i18n.t().brandSub }}</span>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div class="status-pill" [class.online]="apiOnline()" [class.offline]="!apiOnline()">
+        <span class="dot"></span>
+        <span>{{ apiOnline() ? i18n.t().apiConnected : i18n.t().apiOffline }}</span>
+      </div>
+
+      <div class="status-pill" [class.online]="wsConnected()" [class.offline]="!wsConnected()">
+        <span class="dot"></span>
+        <span>{{ wsConnected() ? i18n.t().wsLive : i18n.t().wsWaiting }}</span>
+      </div>
+
+      @if (health(); as h) {
+        <div class="hw-pill mono">
+          GPU: {{ h.device.toUpperCase() }} • YOLO11n + PatchCore
+        </div>
+      }
+
+      <!-- TR / EN Dil Seçici -->
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button
+          type="button"
+          class="lang-btn mono"
+          [class.active]="i18n.lang() === 'tr'"
+          (click)="i18n.setLang('tr')"
+        >
+          TR
+        </button>
+        <button
+          type="button"
+          class="lang-btn mono"
+          [class.active]="i18n.lang() === 'en'"
+          (click)="i18n.setLang('en')"
+        >
+          EN
+        </button>
+      </div>
+
+      <button class="btn-ghost" type="button" (click)="refreshSystemState()">
+        ↻ {{ i18n.t().refresh }}
+      </button>
+    </div>
+  </header>
+
+  @if (lastSyncError(); as err) {
+    <div class="alert-banner">
+      <strong>{{ i18n.t().connectionWaiting }}</strong> {{ err }}
+    </div>
+  }
+
+  <main class="main-grid">
+    <!-- Canlı KPI Kartları -->
+    <section class="kpi-strip">
+      <article class="kpi-card has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ i18n.t().kpiTotalLabel }}</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
+        <strong class="kpi-value mono">{{ stats().total }}</strong>
+        <span class="kpi-hint">{{ i18n.t().kpiTotalHint }}</span>
+        <div class="kpi-tooltip" role="tooltip">
+          {{ i18n.t().kpiTotalTooltip }}
+        </div>
+      </article>
+
+      <article class="kpi-card good has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ i18n.t().kpiGoodLabel }}</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
+        <strong class="kpi-value mono">{{ stats().good }}</strong>
+        <span class="kpi-hint">{{ i18n.t().kpiGoodHint }}</span>
+        <div class="kpi-tooltip" role="tooltip">
+          {{ i18n.t().kpiGoodTooltip }}
+        </div>
+      </article>
+
+      <article class="kpi-card defect has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ i18n.t().kpiDefectLabel }}</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
+        <strong class="kpi-value mono">{{ stats().defective }}</strong>
+        <span class="kpi-hint">{{ i18n.t().kpiDefectHint }}</span>
+        <div class="kpi-tooltip" role="tooltip">
+          {{ i18n.t().kpiDefectTooltip }}
+        </div>
+      </article>
+
+      <article class="kpi-card cyan has-tooltip" tabindex="0">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ i18n.t().kpiRateLabel }}</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
+        <strong class="kpi-value mono">%{{ stats().defect_rate.toFixed(1) }}</strong>
+        <span class="kpi-hint">
+          {{ i18n.t().kpiRateHintPrefix }} {{ stats().avg_inference_ms.toFixed(1) }} ms
+        </span>
+        <div class="kpi-tooltip" role="tooltip">
+          {{ i18n.t().kpiRateTooltip }}
+        </div>
+      </article>
+    </section>
+
+    <!-- Canlı Bant İzleme + Manuel Fotoğraf Testi -->
+    <section class="workspace-columns">
+      <app-conveyor-monitor
+        [status]="streamStatus()"
+        [apiOnline]="apiOnline()"
+        [latestRecord]="latestRecord()"
+        (startClicked)="onStartStream()"
+        (pauseClicked)="onPauseStream()"
+        (resetClicked)="onResetStream($event)"
+        (thresholdChanged)="onThresholdChange($event)"
+        (speedChanged)="onSpeedChange($event)"
+        (loopToggled)="onLoopToggle($event)"
+      />
+
+      <app-manual-inspector
+        [threshold]="activeThreshold()"
+        [apiOnline]="apiOnline()"
+        (inspected)="onManualInspected($event)"
+      />
+    </section>
+
+    <!-- Canlı Skor Zaman Çizelgesi + Kalite Dağılım Halkası -->
+    <app-analytics-panel
+      [records]="inspections()"
+      [stats]="stats()"
+      [threshold]="activeThreshold()"
+      (recordSelected)="selectedRecord.set($event)"
+    />
+
+    <!-- Filtrelenebilir Kalite Kontrol Geçmişi Tablosu -->
+    <app-inspection-history
+      [records]="inspections()"
+      (recordSelected)="selectedRecord.set($event)"
+      (clearRequested)="onClearHistory()"
+    />
+  </main>
+
+  <!-- 3'lü Yan Yana Isı Haritası Detay İnceleme Modalı -->
+  <app-inspection-detail-modal
+    [record]="selectedRecord()"
+    (closed)="selectedRecord.set(null)"
+  />
+</div>
