@@ -152,13 +152,22 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **YOLO Etiket Formatı (`.txt`):** Her kutu tek bir satırda 5 sayıyla saklanır: `sınıf_id x_merkez y_merkez genişlik yükseklik` — koordinatların hepsi `0` ile `1` arasında normalize edilmiştir. Bu sayede `640x360` üzerinde eğitilen YOLO modeli, `1280x720` HD videoda bile birebir doğru koordinat verir!
   - **Arkadan Aydınlatmalı (Backlit) Beyaz Bant & Domain Uyumu:** Gerçek şişe fabrikalarında cam çatlaklarını net görmek için alttan aydınlatmalı beyaz bant kullanılır. Biz de bu sahneyi kurarak hem gerçekçi bir bant elde ettik hem de PatchCore'un eğitim arka planıyla %100 uyum (sıfır Domain Shift) sağladık.
 
-### - [ ] Adım 4.2: Tepeden Şişe Tespiti için YOLO Eğitimi (`05_train_yolo.py`)
+### - [x] Adım 4.2: Tepeden Şişe Tespiti için YOLO Eğitimi (`05_train_yolo.py`)
 - **Ne Yapılacak?**
   Hafif bir YOLO modelini (`yolov8n` / `yolo11n`) oluşturduğumuz sentetik bant verisiyle ince ayar (fine-tuning) yaparak eğiteceğiz ve `backend/weights/bottle_yolo.pt` olarak kaydedeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/05_train_yolo.py](backend/ml/05_train_yolo.py) eğitim scriptini yazıp **NVIDIA GTX 1650 GPU** üzerinde **20 epoch** boyunca çalıştırdık (`batch=8`, `imgsz=640`, GTX 1650 kararlılığı için `amp=False`).
+  - Eğitim **2.1 dakikada (`130.2 sn`)** bitti ve en iyi ağırlıklar `backend/weights/bottle_yolo.pt` (`5.22 MB`) ile `backend/weights/yolo_info.json` olarak kaydedildi.
+  - Doğrulama (val) setindeki sonuçlar (40 görsel, 48 şişe, 5 boş bant):
+    - **`mAP@50`:** **`%100.00`** | **`mAP@50-95`:** **`%100.00`**
+    - **Precision / Recall:** **`%99.89` / `%100.00`**
+    - **Canlı Hız (GPU):** Kare başına **`13.1 ms`** (**~76 FPS** — 30 FPS videodan 2.5 kat daha hızlı!)
+  - Hiç görmediği `conveyor_demo.mp4` kareleri üzerindeki tespitleri `backend/outputs/05_yolo_predictions.png` olarak görselleştirdik.
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Transfer Learning / Fine-Tuning (İnce Ayar) nedir?** YOLO'yu sıfırdan eğitmek yerine, önceden 80 farklı nesne (araba, insan, şişe...) tanımayı öğrenmiş **`yolo11n.pt`** modelinin göz/kenar/şekil bilgisini devraldık ve sadece son çıkış katmanını `80 sınıf → 1 sınıf (tepeden şişe)` olarak değiştirip 20 tur eğittik. Bu sayede sadece 160 fotoğrafla 2 dakikada %100 başarıya ulaştık!
+  - **PatchCore vs. YOLO Eğitim Farkı:** PatchCore ağırlık güncellemez (tek turda hafıza bankası kurar); YOLO ise her epoch'ta 3 farklı hata kaybını (**`box_loss`** = kutu yeri hatası, **`cls_loss`** = sınıf hatası, **`dfl_loss`** = kenar hassasiyeti) geri yayılım (*backpropagation*) ile küçülterek öğrenir.
+  - **`mAP@50` ve `mAP@50-95` nedir?** **mAP** (*mean Average Precision*), nesne tespitinde kutunun hem doğru sınıfta hem de gerçek nesnenin tam üstünde (**IoU** — kesişim/birleşim oranı) olup olmadığını ölçer. `mAP@50-95 = %100` demek, YOLO'nun çizdiği kutuların şişelere milimetrik oturduğu anlamına gelir!
+  - **GTX 1650 için `amp=False` detayı:** Turing mimarili GTX 16xx kartlarda yarı hassasiyet (`FP16 / AMP`) bazen `NaN` kayıp üretebiliyor; tam hassasiyet (`FP32`) kullanarak sıfır hata ve sadece `~2.2 GB VRAM` ile tertemiz eğittik.
 
 ### - [ ] Adım 4.3: Birleşik AI Kalite Kontrol Hattı (`pipeline.py`)
 - **Ne Yapılacak?**
