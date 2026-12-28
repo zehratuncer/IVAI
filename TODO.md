@@ -95,13 +95,21 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 3: Aşama 1 — Kusur Tespit Modeli Eğitimi (Anomalib / PatchCore)
 
-### - [ ] Adım 3.1: PatchCore Modelini Eğitme (`02_train_patchcore.py`)
+### - [x] Adım 3.1: PatchCore Modelini Eğitme (`02_train_patchcore.py`)
 - **Ne Yapılacak?**
   Anomalib kütüphanesiyle PatchCore modelini sadece **sağlam** şişeler üzerinde GTX 1650 GPU ile eğiteceğiz ve eğitilmiş modeli `backend/weights/` altına kaydedeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/02_train_patchcore.py](backend/ml/02_train_patchcore.py) eğitim scriptini yazıp **NVIDIA GTX 1650 GPU** üzerinde çalıştırdık.
+  - Milyonlarca görselle önceden eğitilmiş `wide_resnet50_2` omurgasını (backbone) kullanarak 209 sağlam şişeyi `256x256` boyutunda işledik (`batch_size=8`).
+  - Eğitim **~2.4 dakikada** tamamlandı ve model **`[21401, 1536]`** boyutunda bir **Sağlam Hafıza Bankası (Memory Bank)** oluşturdu.
+  - Eğitilmiş modeli bağımsız PyTorch formatında `backend/weights/patchcore_bottle.pt` (`220.53 MB`) ve özet bilgilerini `backend/weights/patchcore_info.json` olarak kaydettik.
+  - Hızlı ilk duman testinde (smoke test):
+    - Eğitimde hiç görmediği **sağlam şişe** → Kusur skoru: **`0.3386`** → **SAĞLAM** ✅
+    - Eğitimde hiç görmediği **kırık şişe** → Kusur skoru: **`1.0000`** → **KUSURLU** ✅
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **PatchCore neden sadece `1 epoch` (tek tur) sürdü?** Klasik derin öğrenmede ağın ağırlıklarını yüzlerce tur (epoch) güncelleyerek eğitirsin. **PatchCore** ise ağırlık güncellemek yerine, hazır görme ağıyla (`wide_resnet50_2`) sağlam şişeleri küçük yamalara (*patch*) bölüp sayısal parmak izlerini çıkarır.
+  - **Hafıza Bankası `[21401, 1536]` ne demek?** 209 sağlam şişedeki yüz binlerce küçük yamanın en temsili **%10'u** (`coreset_sampling_ratio=0.1`) seçilerek **21.401 adet** sağlam yama parmak izi saklandı; her bir yama **1.536 sayıdan** oluşan bir vektörle tarif ediliyor! Yeni bir şişe geldiğinde yamaları bu 21.401 örnekle kıyaslanır; ne kadar uzaksa kusur skoru `1.0`'a o kadar yaklaşır.
+  - **Export (`.pt`) neden önemli?** Modeli dışa aktararak (`.pt`) sonraki adımlarda veri seti veya eğitim ortamı olmadan, FastAPI ve canlı videoda saniyeler içinde yükleyip doğrudan tahmin (`inference`) yapabilir hale getirdik.
 
 ### - [ ] Adım 3.2: Modeli Test Etme ve Kusur Isı Haritası Üretme (`03_test_patchcore.py`)
 - **Ne Yapılacak?**
