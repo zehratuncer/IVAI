@@ -206,13 +206,22 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **CORS nedir?** Angular tarayıcıda `localhost:4200` portunda, FastAPI ise `localhost:8000` portunda çalışır. Tarayıcı güvenlik nedeniyle farklı portlar arası iletişimi engeller; `CORSMiddleware` ekleyerek Angular'ın API'mizle sorunsuz konuşmasına izin verdik.
   - **Swagger UI (`/docs`):** FastAPI, yazdığımız Pydantic şemalarından otomatik interaktif test arayüzü üretir — frontend'i yazmadan bile tarayıcıdan fotoğraf yükleyip modelimizi test edebiliriz!
 
-### - [ ] Adım 5.2: Canlı Üretim Bandı Akışı ve İstatistik API'leri
+### - [x] Adım 5.2: Canlı Üretim Bandı Akışı ve İstatistik API'leri
 - **Ne Yapılacak?**
   Canlı işaretli video akışı (`/api/stream`), bant başlatma/durdurma/hız kontrolü, anlık sonuç bildirimi (WebSocket veya polling) ve özet istatistik/geçmiş kayıt endpoint'lerini (`/api/stats`, `/api/inspections`) ekleyeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/app/stream_manager.py](backend/app/stream_manager.py) içinde arka planda çalışan `ConveyorStreamManager` sınıfını yazdık.
+  - [backend/app/main.py](backend/app/main.py) ve [backend/app/schemas.py](backend/app/schemas.py) içine canlı akış ve gerçek zamanlı kontrol uç noktalarını ekledik:
+    - `GET /api/stream/video` — Tarayıcıda doğrudan `<img>` içinde oynayan canlı **MJPEG** akışı (işaretli kutular + canlı ısı haritası!).
+    - `GET /api/stream/status` — Çalışma durumu, canlı FPS, ilerleme %, eşik ve hız.
+    - `POST /api/stream/start`, `POST /api/stream/pause`, `POST /api/stream/reset` — Bant kontrolü.
+    - `POST /api/stream/config` — Bandı durdurmadan canlı eşik (`threshold`), hız (`0.25x - 2.0x`) ve döngü (`loop`) ayarı.
+    - `WS /ws/events` — Şişe sensör çizgisinden geçtiği salisede bağlı Angular istemcilerine yeni kayıt + güncel istatistikleri iten **WebSocket** yayın kanalı!
+  - Uçtan uca otomatik testte canlı MJPEG akışı, **`47.7 FPS`** işleme hızı, anlık WebSocket olayları (`#1 DEFECTIVE 0.8756`, `#2 DEFECTIVE 1.0000`), duraklatma ve sıfırlama eksiksiz geçti!
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **MJPEG (*Motion JPEG*) Akışı nedir?** Sunucu, AI'ın üzerine kutu ve ısı haritası çizdiği her kareyi JPEG'e çevirip `multipart/x-mixed-replace` başlığıyla tarayıcıya kesintisiz yollar. Tarayıcı bunu tek bir `<img>` etiketiyle düşük gecikmeli canlı yayın gibi gösterir!
+  - **Neden tek bir Arka Plan İşçisi (Producer-Consumer) kullandık?** 5 kişi aynı anda dashboard'u açsa bile GPU videoyu 5 kez işlemez; arka plan thread'i her kareyi **1 kez** işleyip bellekteki tampona (`_latest_jpeg`) yazar, herkes oradan okur!
+  - **WebSocket (`/ws/events`) vs. Polling:** Dashboard'un saniyede bir *"Yeni şişe geldi mi?"* diye sunucuyu darlaması (*polling*) yerine, WebSocket ile açık bir hat tutuyoruz; şişe çizgiden geçtiği an sunucu haberi anında Angular'a itiyor (*push*)!
 
 ---
 
