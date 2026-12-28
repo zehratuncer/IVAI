@@ -59,13 +59,21 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 2: Veri Setini Tanıma (MVTec AD — Bottle)
 
-### - [ ] Adım 2.1: MVTec `bottle` Veri Setini İndirme ve Klasör Yapısını İnceleme
+### - [x] Adım 2.1: MVTec `bottle` Veri Setini İndirme ve Klasör Yapısını İnceleme
 - **Ne Yapılacak?**
   MVTec AD veri setinin `bottle` (şişe) kategorisini `backend/data/mvtec/` klasörüne indireceğiz. `train/good`, `test/good`, `test/broken_large`, `test/broken_small`, `test/contamination` ve `ground_truth` klasörlerini inceleyeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/00_download_data.py](backend/ml/00_download_data.py) scriptini yazdık ve çalıştırdık.
+  - Tüm 5 GB'lık MVTec arşivini indirmek yerine, resmi MVTec sunucusundan yalnızca `bottle.tar.xz` (~149 MB) arşivini indirip `backend/data/mvtec/bottle/` içine açtık.
+  - İndirilen veri setinin yapısını inceledik:
+    - **`train/good`:** 209 adet sağlam şişe (`900x900`, renkli `RGB`).
+    - **`test/`:** Toplam 83 görüntü — `good` (20), `broken_large` / büyük kırık (20), `broken_small` / küçük kırık (22), `contamination` / kirlilik-leke (21).
+    - **`ground_truth/`:** Kusurlu 63 şişenin her biri için kusurun tam piksel yerini gösteren 63 adet siyah-beyaz maske (`900x900`, `L` modu).
+  - Anomalib'in `MVTecAD` sınıfının bu klasörü otomatik tanıdığını doğruladık (`Eğitim: 209 | Test: 83`).
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Neden `train` klasöründe SADECE `good` (sağlam) fotoğraflar var?** Bu, klasik sınıflandırma ile **Anomali Tespiti (Anomaly Detection)** arasındaki en büyük farktır! Fabrikada hangi tür kırık veya lekenin ne zaman çıkacağını önceden bilemeyiz. Bu yüzden modele sadece *"sağlam ürün nasıldır?"* öğretilir (**Tek Sınıflı / Gözetimsiz Anomali Öğrenmesi**). Test zamanında hiç görmediği bir kırık/leke bile gelse *"Bu normale benzemiyor!"* diyerek yakalar.
+  - **`ground_truth` (Referans Maske) nedir?** Siyah-beyaz (`L`: tek kanal gri tonlamalı) bir cevap anahtarıdır. Siyah (0) yerler sağlam, beyaz (255) yerler gerçek kusurun bulunduğu piksellerdir. Modeli test ederken yapay zekânın çizdiği kırmızı ısı haritasının gerçekten doğru yere denk gelip gelmediğini bu cevap anahtarıyla ölçeriz.
+  - **`RGB` vs `L` modu:** Renkli fotoğraflar 3 kanaldan oluşur (Kırmızı-Yeşil-Mavi = `RGB`), kusur maskesi ise sadece *"kusur var/yok"* dediği için tek kanallıdır (`L`).
 
 ### - [ ] Adım 2.2: Veri Setini Görselleştirme ve Analiz (`01_explore_data.py`)
 - **Ne Yapılacak?**
