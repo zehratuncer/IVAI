@@ -75,13 +75,21 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **`ground_truth` (Referans Maske) nedir?** Siyah-beyaz (`L`: tek kanal gri tonlamalı) bir cevap anahtarıdır. Siyah (0) yerler sağlam, beyaz (255) yerler gerçek kusurun bulunduğu piksellerdir. Modeli test ederken yapay zekânın çizdiği kırmızı ısı haritasının gerçekten doğru yere denk gelip gelmediğini bu cevap anahtarıyla ölçeriz.
   - **`RGB` vs `L` modu:** Renkli fotoğraflar 3 kanaldan oluşur (Kırmızı-Yeşil-Mavi = `RGB`), kusur maskesi ise sadece *"kusur var/yok"* dediği için tek kanallıdır (`L`).
 
-### - [ ] Adım 2.2: Veri Setini Görselleştirme ve Analiz (`01_explore_data.py`)
+### - [x] Adım 2.2: Veri Setini Görselleştirme ve Analiz (`01_explore_data.py`)
 - **Ne Yapılacak?**
   Sağlam ve kusurlu şişelerin sayısını, çözünürlüğünü ve örnek fotoğraflarla kusur maskelerini (ground truth) tek bir karşılaştırma görselinde birleştiren script yazacağız.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/01_explore_data.py](backend/ml/01_explore_data.py) scriptini yazdık ve çalıştırdık.
+  - 209 sağlam eğitim görüntüsünün tüm piksel istatistiklerini hesapladık:
+    - Tüm fotoğraflar standart **`900x900`** boyutunda (bozuk/farklı boyutlu görsel yok).
+    - RGB Ortalama (`0-1` aralığında): `R=0.536, G=0.533, B=0.549` | Standart Sapma: `R=0.367, G=0.367, B=0.350`.
+  - `backend/outputs/` klasörüne iki adet eğitici görsel ürettik:
+    1. `01_dataset_distribution.png`: Eğitim (`209` sadece sağlam) ve test (`20` sağlam + `63` kusurlu) dağılım grafiği.
+    2. `01_dataset_samples.png`: Sağlam, Büyük Kırık, Küçük Kırık ve Kirlilik/Leke örneklerinin **Orijinal Fotoğraf + Ground Truth Maske + Kırmızı Kusur Bindirmesi** şeklinde 3x4 karşılaştırması.
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **EDA (*Exploratory Data Analysis* — Keşifsel Veri Analizi) neden şarttır?** Derin öğrenmede "çöp girerse çöp çıkar" (*garbage in, garbage out*) kuralı vardır. Model eğitmeden önce veriye gözümüzle bakarak tüm fotoğrafların aynı boyutta (`900x900`), aynı açıda (tam tepeden) ve temiz etiketlenmiş olduğunu doğruladık.
+  - **Piksel Normalizasyonu (`0-255` → `0-1`) nedir?** Bilgisayar bir fotoğrafı 0 (siyah) ile 255 (beyaz) arasında sayılar tablosu olarak görür. Derin öğrenme modelleri küçük sayılarla (`0-1` arası veya ortalama 0 civarı) çok daha kararlı çalışır; bu yüzden pikselleri `255.0`'a bölerek ölçekleriz.
+  - **Kusur Alanı Oranı (%):** Küçük kırıkların veya lekelerin tüm fotoğrafın sadece **%1-5'lik** çok ufak bir kısmını kapladığını gördük. Bu yüzden sonraki adımda görseli çok aşırı küçültmememiz (`256x256` uygun denge) ve piksel düzeyinde hassas çalışan **PatchCore** kullanmamız çok kritik!
 
 ---
 
