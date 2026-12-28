@@ -51,8 +51,6 @@ Gerçek zamanlı üretim bandı görüntülerinden **ürün tespiti (YOLO11n)** 
 ```text
 IVAI/
 ├── README.md                  # Proje dokümantasyonu ve kurulum rehberi
-├── PLAN.md                    # Teknik mimari ve tasarım kararları
-├── TODO.md                    # Adım adım öğrenme günlüğü ve geliştirme kayıtları
 ├── start_ivai.bat             # Tek tıkla Backend + Frontend başlatıcı (Windows)
 ├── backend/
 │   ├── requirements.txt       # Python kütüphane sürümleri
