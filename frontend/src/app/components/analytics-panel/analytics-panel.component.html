@@ -97,7 +97,17 @@
   <article class="panel-card">
     <div class="panel-header">
       <h2>Kalite Dağılım Özeti</h2>
-      <span class="mono avg-chip">Ort. Skor: {{ stats().avg_anomaly_score.toFixed(3) }}</span>
+      <div class="avg-chip-wrap" tabindex="0">
+        <span class="mono avg-chip">
+          Ort. Skor: {{ stats().avg_anomaly_score.toFixed(3) }}
+          <span class="mini-q" aria-hidden="true">?</span>
+        </span>
+        <div class="avg-tooltip" role="tooltip">
+          Kontrol edilen tüm şişelerin PatchCore anomali skorlarının ortalamasıdır
+          (<strong>0.00</strong> = tamamen kusursuz, <strong>1.00</strong> = belirgin kusur).
+          Bu değer yükseldikçe banttaki ürünlerin genel kusur şiddetinin arttığı anlaşılır.
+        </div>
+      </div>
     </div>
 
     <div class="donut-body">
