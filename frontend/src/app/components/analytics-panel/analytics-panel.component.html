@@ -1,0 +1,150 @@
+<section class="analytics-grid">
+  <!-- Sol Grafik: Canlı Kusur Skoru Zaman Çizelgesi -->
+  <article class="panel-card">
+    <div class="panel-header">
+      <div class="header-left">
+        <h2>{{ i18n.t().timelineTitle }}</h2>
+        <span class="sub-hint">{{ i18n.t().timelineSub }}</span>
+      </div>
+      <span class="legend-inline mono">
+        <span class="lg-dot good"></span> {{ i18n.t().legendGood }}
+        <span class="lg-dot defect"></span> {{ i18n.t().legendDefect }}
+        <span class="lg-line"></span> {{ i18n.t().legendThreshold }} ({{ threshold().toFixed(2) }})
+      </span>
+    </div>
+
+    <div class="chart-body">
+      @if (timelinePoints().length > 0) {
+        <svg [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH" class="timeline-svg">
+          @for (tick of [0, 0.25, 0.5, 0.75, 1.0]; track tick) {
+            <line
+              [attr.x1]="padLeft"
+              [attr.x2]="chartW - padRight"
+              [attr.y1]="padTop + (1 - tick) * plotH"
+              [attr.y2]="padTop + (1 - tick) * plotH"
+              class="grid-line"
+            />
+            <text
+              [attr.x]="padLeft - 8"
+              [attr.y]="padTop + (1 - tick) * plotH + 4"
+              class="axis-label mono"
+              text-anchor="end"
+            >
+              {{ tick.toFixed(2) }}
+            </text>
+          }
+
+          <line
+            [attr.x1]="padLeft"
+            [attr.x2]="chartW - padRight"
+            [attr.y1]="thresholdY()"
+            [attr.y2]="thresholdY()"
+            class="threshold-line"
+          />
+
+          @if (timelinePoints().length > 1) {
+            <polyline [attr.points]="polylinePoints()" class="trend-line" />
+          }
+
+          @for (pt of timelinePoints(); track pt.record.id) {
+            <g class="point-group" (click)="recordSelected.emit(pt.record)">
+              <title>
+                #{{ pt.record.id }} | {{ pt.record.is_defective ? i18n.t().verdictDefective : i18n.t().verdictGood }} | {{ i18n.t().scorePrefix }} {{ pt.record.anomaly_score.toFixed(3) }}
+              </title>
+              <rect
+                [attr.x]="pt.x - 4"
+                [attr.y]="pt.y"
+                width="8"
+                [attr.height]="pt.barHeight"
+                rx="3"
+                [class.bar-defect]="pt.record.is_defective"
+                [class.bar-good]="!pt.record.is_defective"
+              />
+              <circle
+                [attr.cx]="pt.x"
+                [attr.cy]="pt.y"
+                r="5.5"
+                [class.dot-defect]="pt.record.is_defective"
+                [class.dot-good]="!pt.record.is_defective"
+              />
+            </g>
+          }
+
+          <text [attr.x]="padLeft" [attr.y]="chartH - 5" class="axis-caption">{{ i18n.t().axisOldest }}</text>
+          <text
+            [attr.x]="chartW - padRight"
+            [attr.y]="chartH - 5"
+            class="axis-caption"
+            text-anchor="end"
+          >
+            {{ i18n.t().axisNewest }}
+          </text>
+        </svg>
+      } @else {
+        <div class="empty-chart">{{ i18n.t().emptyChart }}</div>
+      }
+    </div>
+  </article>
+
+  <!-- Sağ Grafik: Kalite Dağılım Halkası (Donut Chart) -->
+  <article class="panel-card">
+    <div class="panel-header">
+      <h2>{{ i18n.t().donutTitle }}</h2>
+      <div class="avg-chip-wrap" tabindex="0">
+        <span class="mono avg-chip">
+          {{ i18n.t().avgScoreLabel }} {{ stats().avg_anomaly_score.toFixed(3) }}
+          <span class="mini-q" aria-hidden="true">?</span>
+        </span>
+        <div class="avg-tooltip" role="tooltip">
+          {{ i18n.t().avgScoreTooltip }}
+        </div>
+      </div>
+    </div>
+
+    <div class="donut-body">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 150 150" class="donut-svg">
+          <circle cx="75" cy="75" [attr.r]="donutRadius" class="donut-bg" />
+          @if (stats().total > 0) {
+            <circle
+              cx="75"
+              cy="75"
+              [attr.r]="donutRadius"
+              class="donut-seg good"
+              [attr.stroke-dasharray]="goodDash() + ' ' + donutCircumference"
+              transform="rotate(-90 75 75)"
+            />
+            <circle
+              cx="75"
+              cy="75"
+              [attr.r]="donutRadius"
+              class="donut-seg defect"
+              [attr.stroke-dasharray]="defectDash() + ' ' + donutCircumference"
+              [attr.stroke-dashoffset]="-goodDash()"
+              transform="rotate(-90 75 75)"
+            />
+          }
+        </svg>
+        <div class="donut-center">
+          <strong class="mono">{{ stats().total }}</strong>
+          <span>{{ i18n.t().donutTotal }}</span>
+        </div>
+      </div>
+
+      <div class="donut-metrics">
+        <div class="metric-row good">
+          <span class="m-label">{{ i18n.t().kpiGoodLabel }}</span>
+          <strong class="mono">{{ stats().good }} (%{{ goodPercent().toFixed(1) }})</strong>
+        </div>
+        <div class="metric-row defect">
+          <span class="m-label">{{ i18n.t().kpiDefectLabel }}</span>
+          <strong class="mono">{{ stats().defective }} (%{{ defectPercent().toFixed(1) }})</strong>
+        </div>
+        <div class="metric-row neutral">
+          <span class="m-label">{{ i18n.t().avgGpuTime }}</span>
+          <strong class="mono">{{ stats().avg_inference_ms.toFixed(1) }} ms</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

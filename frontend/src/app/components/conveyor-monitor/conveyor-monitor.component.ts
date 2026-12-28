@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { IvaiApiService } from '../../services/ivai-api.service';
+import { I18nService } from '../../services/i18n.service';
 import { InspectionRecord, StreamStatusResponse } from '../../models/inspection.model';
 
 @Component({
@@ -10,6 +11,7 @@ import { InspectionRecord, StreamStatusResponse } from '../../models/inspection.
 })
 export class ConveyorMonitorComponent {
   readonly api = inject(IvaiApiService);
+  readonly i18n = inject(I18nService);
 
   readonly status = input<StreamStatusResponse | null>(null);
   readonly apiOnline = input<boolean>(false);

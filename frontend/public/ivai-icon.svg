@@ -1,0 +1,33 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgA" x1="40" y1="24" x2="472" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13223F"/>
+      <stop offset="55%" stop-color="#0B1325"/>
+      <stop offset="100%" stop-color="#070B16"/>
+    </linearGradient>
+    <linearGradient id="cyanBlueA" x1="88" y1="88" x2="424" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="coreA" x1="196" y1="196" x2="316" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle Base -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgA)" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="8"/>
+  <!-- 4 AI Vision Viewfinder Corner Brackets -->
+  <path d="M108 176V128C108 116.954 116.954 108 128 108H176" stroke="url(#cyanBlueA)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M336 108H384C395.046 108 404 116.954 404 128V176" stroke="url(#cyanBlueA)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M108 336V384C108 395.046 116.954 404 128 404H176" stroke="url(#cyanBlueA)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M336 404H384C395.046 404 404 395.046 404 384V336" stroke="url(#cyanBlueA)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Geometric Vision Eye / Optical Lens Outline -->
+  <path d="M116 256C148 196 198 166 256 166C314 166 364 196 396 256C364 316 314 346 256 346C198 346 148 316 116 256Z" fill="#0F1D36" stroke="url(#cyanBlueA)" stroke-width="20" stroke-linejoin="round"/>
+  <!-- Inner Optical Aperture Iris -->
+  <circle cx="256" cy="256" r="62" fill="url(#coreA)"/>
+  <circle cx="256" cy="256" r="30" fill="#091122"/>
+  <!-- Precision AI Center Node & Lens Glint -->
+  <circle cx="256" cy="256" r="11" fill="#34D399"/>
+  <circle cx="280" cy="232" r="10" fill="#FFFFFF" fill-opacity="0.92"/>
+</svg>
