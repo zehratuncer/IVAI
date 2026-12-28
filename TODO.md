@@ -277,7 +277,7 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   Backend ve Frontend'i birlikte çalıştırıp uçtan uca test edeceğiz, eşik değerini (threshold) gözden geçirip projeyi çalıştırma rehberini (`README.md`) yazacağız.
 - **Ne Yaptık?**
   - Projenin tüm kurulum, eğitim, mimari, ölçülen GPU metrikleri ve API dokümantasyonunu içeren kapsamlı [README.md](README.md) dosyasını hazırladık.
-  - Windows'ta tek komutla hem FastAPI backend'i hem Angular dashboard'u ayrı pencerelerde açan [start_ivai.ps1](start_ivai.ps1) başlatıcısını ekledik.
+  - Windows'ta tek tıkla hem FastAPI backend'i hem Angular dashboard'u başlatıp tarayıcıyı açan [start_ivai.bat](start_ivai.bat) dosyasını ve özel IVAI ikonlu `IVAI.lnk` kısayolunu oluşturduk.
   - Ayrıca Faz 6.3 üzerinde kullanıcı deneyimini (UX) zirveye taşıyan ekstra cilaları tamamladık:
     - KPI kartları, Kusur Karar Eşiği (Threshold) ve Ortalama Skor rozetine sade açıklamalı **hover tooltip**'ler,
     - Üst barda tüm arayüzü anlık değiştiren **`TR | EN`** dil seçici,

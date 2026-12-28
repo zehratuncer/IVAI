@@ -53,7 +53,7 @@ IVAI/
 ├── README.md                  # Proje dokümantasyonu ve kurulum rehberi
 ├── PLAN.md                    # Teknik mimari ve tasarım kararları
 ├── TODO.md                    # Adım adım öğrenme günlüğü ve geliştirme kayıtları
-├── start_ivai.ps1             # Tek komutla Backend + Frontend başlatıcı (Windows)
+├── start_ivai.bat             # Tek tıkla Backend + Frontend başlatıcı (Windows)
 ├── backend/
 │   ├── requirements.txt       # Python kütüphane sürümleri
 │   ├── ml/
@@ -116,10 +116,8 @@ cd ..
 
 ### 5. Uygulamayı Başlatma
 
-**Tek komutla (Windows PowerShell):**
-```powershell
-.\start_ivai.ps1
-```
+**Tek tıkla (Windows):**
+Klasördeki **`start_ivai.bat`** dosyasına (veya özel ikonlu **`IVAI`** kısayoluna) çift tıkla — hem Backend hem Frontend otomatik açılır ve tarayıcı `http://localhost:4200` adresini başlatır!
 
 **Veya iki ayrı terminalde manuel olarak:**
 ```powershell
