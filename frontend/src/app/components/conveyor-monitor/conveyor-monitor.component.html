@@ -118,15 +118,24 @@
   </div>
 
   <!-- Canlı Hassasiyet (Eşik Değeri) Ayarı -->
-  <div class="threshold-bar">
+  <div class="threshold-bar has-tooltip" tabindex="0">
     <div class="threshold-head">
-      <div>
-        <span class="ctrl-label">KUSUR KARAR EŞİĞİ (THRESHOLD)</span>
+      <div class="threshold-title-wrap">
+        <div class="threshold-title-row">
+          <span class="ctrl-label">KUSUR KARAR EŞİĞİ (THRESHOLD)</span>
+          <span class="info-dot" aria-hidden="true">?</span>
+        </div>
         <span class="threshold-help">
           Düşük eşik daha hassas/titiz, yüksek eşik daha toleranslı kontrol sağlar
         </span>
       </div>
       <span class="threshold-value mono">{{ currentThreshold().toFixed(2) }}</span>
+    </div>
+    <div class="threshold-tooltip" role="tooltip">
+      Yapay zekâ her şişeye <strong>0.00</strong> (kusursuz) ile <strong>1.00</strong> (çok kusurlu) arasında bir skor verir.
+      Skor bu eşik değerine eşit veya büyükse şişe <strong>KUSURLU</strong> sayılır.
+      Sürgüyü sola (<strong>0.20</strong>) çekersen en ufak lekeye bile alarm verir; sağa (<strong>0.85</strong>) çekersen yalnızca belirgin kırıkları yakalar.
+      MVTec şişeleri için en dengeli değer <strong>0.50</strong>'dir.
     </div>
     <input
       type="range"
