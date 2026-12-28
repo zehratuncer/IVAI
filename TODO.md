@@ -272,10 +272,20 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 7: Uçtan Uca Test ve Tamamlama
 
-### - [ ] Adım 7.1: Sistem Testi, Hassasiyet Kalibrasyonu ve `README.md`
+### - [x] Adım 7.1: Sistem Testi, Hassasiyet Kalibrasyonu ve `README.md`
 - **Ne Yapılacak?**
   Backend ve Frontend'i birlikte çalıştırıp uçtan uca test edeceğiz, eşik değerini (threshold) gözden geçirip projeyi çalıştırma rehberini (`README.md`) yazacağız.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
-- **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - Projenin tüm kurulum, eğitim, mimari, ölçülen GPU metrikleri ve API dokümantasyonunu içeren kapsamlı [README.md](README.md) dosyasını hazırladık.
+  - Windows'ta tek komutla hem FastAPI backend'i hem Angular dashboard'u ayrı pencerelerde açan [start_ivai.ps1](start_ivai.ps1) başlatıcısını ekledik.
+  - Ayrıca Faz 6.3 üzerinde kullanıcı deneyimini (UX) zirveye taşıyan ekstra cilaları tamamladık:
+    - KPI kartları, Kusur Karar Eşiği (Threshold) ve Ortalama Skor rozetine sade açıklamalı **hover tooltip**'ler,
+    - Üst barda tüm arayüzü anlık değiştiren **`TR | EN`** dil seçici,
+    - Figma ile sıfırdan tasarlanan (şişe simgesiz, optik AI göz temalı) özel vektör **uygulama logosu (`ivai-icon.svg`)** ve çoklu çözünürlüklü **`favicon.ico` / `favicon.png`**.
+  - Son uçtan uca doğrulama testinde eşik kalibrasyonu (`0.50`: sağlam max `0.39` vs kusurlu min `0.51`), FastAPI canlı akış + WebSocket ve sıfır hatalı Angular production build doğrulandı ✅
+- **Neden Yaptık? / Ne Öğrendik? (Proje Kapanış Özeti)**
+  Bu ilk derin öğrenme projende endüstriyel yapay zekânın tüm temel taşlarını bizzat uygulayarak öğrendin:
+  1. **Anomali Tespiti (PatchCore):** Yalnızca sağlam verilerle hafıza bankası kurup hiç görülmemiş kusurları `%100 Image AUROC` / `%98.4 Pixel AUROC` ile yakalamak.
+  2. **Transfer Learning & Fine-Tuning (YOLO11n):** Hazır modeli 160 sentetik örnekle 2 dakikada tepeden şişe tespitine uyarlamak (`%100 mAP@50-95`, `76 FPS`).
+  3. **Domain Shift & Veri Sızıntısı Önleme:** Eğitim ve test verilerini ayırmak, kırpma arka planını hizalamak (`24/24` canlı video başarısı!).
+  4. **Üretime Alma (*MLOps / Model Serving*):** İki modeli tek bir gerçek zamanlı GPU hattında birleştirip FastAPI + MJPEG + WebSocket + SQLite + Angular paneliyle gerçek bir ürüne dönüştürmek!
