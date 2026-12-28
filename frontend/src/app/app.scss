@@ -29,20 +29,20 @@
 
 .brand-mark {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
   display: grid;
   place-items: center;
-  box-shadow: 0 0 22px rgba(6, 182, 212, 0.35);
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.35));
 }
 
-.brand-glyph {
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: #ffffff;
+.brand-logo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 11px;
 }
 
 .brand-text h1 {
