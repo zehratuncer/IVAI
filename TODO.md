@@ -111,13 +111,27 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **Hafıza Bankası `[21401, 1536]` ne demek?** 209 sağlam şişedeki yüz binlerce küçük yamanın en temsili **%10'u** (`coreset_sampling_ratio=0.1`) seçilerek **21.401 adet** sağlam yama parmak izi saklandı; her bir yama **1.536 sayıdan** oluşan bir vektörle tarif ediliyor! Yeni bir şişe geldiğinde yamaları bu 21.401 örnekle kıyaslanır; ne kadar uzaksa kusur skoru `1.0`'a o kadar yaklaşır.
   - **Export (`.pt`) neden önemli?** Modeli dışa aktararak (`.pt`) sonraki adımlarda veri seti veya eğitim ortamı olmadan, FastAPI ve canlı videoda saniyeler içinde yükleyip doğrudan tahmin (`inference`) yapabilir hale getirdik.
 
-### - [ ] Adım 3.2: Modeli Test Etme ve Kusur Isı Haritası Üretme (`03_test_patchcore.py`)
+### - [x] Adım 3.2: Modeli Test Etme ve Kusur Isı Haritası Üretme (`03_test_patchcore.py`)
 - **Ne Yapılacak?**
   Modeli eğitimde hiç görmediği sağlam ve kırık/kirli test şişeleri üzerinde çalıştıracağız. AUROC / F1 skorlarını, eşik değerini (threshold) inceleyecek ve kusurlu bölgeleri gösteren ısı haritaları (heatmap) üreteceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/03_test_patchcore.py](backend/ml/03_test_patchcore.py) değerlendirme scriptini yazıp 83 test şişesinin tamamında GTX 1650 GPU ile çalıştırdık.
+  - Elde edilen sonuçlar (eğitimde hiç görülmemiş 83 şişede):
+    - **Image AUROC:** **`%100.00`** | **Pixel AUROC:** **`%98.39`**
+    - **Accuracy / Precision / Recall / F1:** **`%100.00`** (`20/20` doğru sağlam, `63/63` doğru kusurlu — **0 yanlış alarm, 0 kaçırılan kusur!**)
+    - **Hız:** Şişe başına ortalama **`87.9 ms`** (saniyede ~11.4 şişe analiz hızı — gerçek zamanlı üretim bandı için fazlasıyla hızlı!)
+    - **Skor ayrımı:** En yüksek sağlam skor `0.390`, en düşük kusurlu skor `0.507` (eşik çizgisi `0.50` iki grubu tertemiz ayırdı).
+  - Görsel raporları `backend/outputs/` klasörüne kaydettik:
+    - `03_patchcore_heatmaps.png` (Orijinal / Gerçek Maske / Isı Haritası / Dashboard Bindirmesi)
+    - `03_patchcore_metrics.png` (Skor Dağılımı + Karışıklık Matrisi)
+    - `03_patchcore_eval.json` (tüm sayısal metrikler)
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **AUROC nedir?** Modelin sağlam ile kusurluyu ayırma becerisini %0-%100 arasında ölçer. **Image AUROC (%100)** *"Şişe sağlam mı kusurlu mu?"* sorusundaki başarımızı, **Pixel AUROC (%98.39)** ise *"Kusurun tam yerini doğru piksellerde mi boyadı?"* sorusundaki başarımızı gösterir.
+  - **Karışıklık Matrisi (Confusion Matrix) & Fabrika Gerçeği:**
+    - **FP (Yanlış Alarm):** Sağlam şişeye kusurlu demek (gereksiz fire maliyeti).
+    - **FN (Kaçırılan Kusur):** Kırık şişeye sağlam demek (müşteriye bozuk ürün gitmesi — fabrikada en tehlikelisi!).
+    - Bizim modelimizde ikisi de **`0`** çıktı!
+  - **Eşik Değeri (Threshold = 0.50):** Model her şişeye 0 ile 1 arasında bir kusur olasılık skoru verir. Eşiği aşağı çekersen (örn. `0.40`) model daha hassas/titiz olur; yukarı çekersen daha toleranslı olur. Dashboard'umuzda operatörün bu eşiği canlı ayarlayabilmesini sağlayacağız!
 
 ---
 
