@@ -7,29 +7,53 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
 
 ## Faz 1: Ortam Kurulumu ve Hazırlık
 
-### - [ ] Adım 1.1: Donanım ve Kurulu Araçların Kontrolü
+### - [x] Adım 1.1: Donanım ve Kurulu Araçların Kontrolü
 - **Ne Yapılacak?**
   Bilgisayardaki NVIDIA GTX 1650 ekran kartının sürücü/CUDA desteğini, kurulu Python sürümünü, Node.js ve Angular CLI durumunu kontrol edeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  Terminal üzerinden donanım ve geliştirme araçlarımızı taradık. Ortamımız tertemiz ve eksiksiz çıktı:
+  - **Ekran Kartı (GPU):** `NVIDIA GeForce GTX 1650` (4 GB VRAM), Sürücü: `621.47`, CUDA Desteği: `13.5`
+  - **Python & pip:** `Python 3.13.0` (64-bit) ve `pip 26.3`
+  - **Anomalib Uyumluluğu:** Güncel `anomalib 2.9.1` sürümünün `Python >= 3.11` desteklediğini doğruladık (Python 3.13 ile uyumlu).
+  - **Frontend Araçları:** `Node.js v24.18.0`, `npm 12.2.1` ve `Angular CLI 22.0.6` zaten kurulu.
+  - **Boş Disk Alanı:** `C:` sürücüsünde ~98 GB boş yer var (veri seti ve kütüphaneler için fazlasıyla yeterli).
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **CUDA nedir ve neden baktık?** Derin öğrenme modelleri aynı anda milyonlarca küçük matematik işlemi (matris çarpımı) yapar. İşlemci (CPU) bunları sırayla yaparken, NVIDIA ekran kartları **CUDA** teknolojisi sayesinde binlerce işlemi **aynı anda (paralel)** yapar. `nvidia-smi` ile ekran kartımızın ve sürücümüzün CUDA'yı desteklediğini teyit ettik — böylece eğitim saatler değil dakikalar sürecek.
+  - **VRAM (4 GB) neden önemli?** Yapay zekâ modeli ve fotoğraflar eğitim sırasında ekran kartının kendi belleğine (VRAM) yüklenir. 4 GB VRAM'imiz olduğunu bilmek, sonraki adımlarda görüntü boyutunu ve paket sayısını (`batch_size`) belleği taşırmayacak şekilde doğru seçmemizi sağlar.
+  - **Python sürüm uyumu neden kontrol edilir?** Derin öğrenme kütüphaneleri (PyTorch, Anomalib) bazen en yeni Python sürümlerini desteklemeyebilir. Kuruluma başlamadan `anomalib`'in Python 3.13 desteklediğini kontrol ederek ileride sürpriz kurulum hataları yaşamaktan kurtulduk.
 
-### - [ ] Adım 1.2: Proje Klasör Yapısı, Sanal Ortam (`venv`) ve PyTorch (GPU) Kurulumu
+### - [x] Adım 1.2: Proje Klasör Yapısı, Sanal Ortam (`venv`) ve PyTorch (GPU) Kurulumu
 - **Ne Yapılacak?**
   `backend/` alt klasörlerini oluşturacağız, projeye özel Python sanal ortamı (`venv`) açacağız ve GPU destekli PyTorch kurup ekran kartımızın Python tarafından göründüğünü doğrulayacağız.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - `backend/` altında düzenli proje klasörlerimizi açtık: `data/mvtec`, `data/yolo_dataset`, `data/videos`, `ml`, `weights`, `outputs`, `app`.
+  - `backend/venv` içinde bu projeye özel yalıtılmış Python sanal ortamını oluşturduk ve `pip`'i güncelledik (`26.3.1`).
+  - GTX 1650 kartımızla tam uyumlu **CUDA 12.6** destekli `torch 2.14.1+cu126` ve `torchvision 0.29.1+cu126` kurduk.
+  - Küçük bir GPU doğrulama testi çalıştırdık: `CUDA available: True`, `GPU: NVIDIA GeForce GTX 1650` ve `512x512` matris çarpımının ekran kartında sorunsuz çalıştığını (`GPU matmul OK`) doğruladık.
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Sanal Ortam (`venv`) nedir?** Bilgisayardaki her Python projesinin kendi özel kutusu gibidir. Bir projede kurduğumuz kütüphane sürümleri başka projeleri bozmaz; projeyi silmek veya taşımak istediğinde her şey düzenli kalır.
+  - **PyTorch ve Torchvision nedir?** **PyTorch**, derin öğrenme modellerinin motorudur (sinir ağlarını kurup GPU üzerinde çalıştırır). Hem **Anomalib (PatchCore)** hem **YOLO** arka planda PyTorch kullanır. **Torchvision** ise görüntüler üzerinde boyutlandırma, kırpma, renk/normalizasyon gibi işlemleri yapmamızı sağlayan görüntü ek paketidir.
+  - **Neden düz `pip install torch` demedik de `--index-url .../cu126` verdik?** Varsayılan kurulum Windows'ta çoğu zaman sadece işlemci (CPU) sürümünü kurar. Özellikle `cu126` adresini vererek ekran kartının CUDA çekirdeklerini kullanabilen GPU sürümünü kurduk ve küçük bir **tensör** (çok boyutlu sayı dizisi) çarpımıyla GPU'nun gerçekten hesaplama yaptığını test ettik.
 
-### - [ ] Adım 1.3: Derin Öğrenme ve API Kütüphanelerinin Kurulumu
+### - [x] Adım 1.3: Derin Öğrenme ve API Kütüphanelerinin Kurulumu
 - **Ne Yapılacak?**
   `anomalib`, `ultralytics` (YOLO), `opencv-python`, `fastapi`, `uvicorn` ve yardımcı kütüphaneleri kurup `requirements.txt` dosyasına kaydedeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - Sanal ortamımıza projenin tüm temel kütüphanelerini kurduk ve sürümlerini doğruladık:
+    - `anomalib 2.9.1` (PatchCore kusur tespit kütüphanesi)
+    - `ultralytics 8.4.264` (YOLO nesne tespit kütüphanesi)
+    - `opencv-python 5.1.0` (video & görüntü işleme)
+    - `fastapi 0.169.1` & `uvicorn 0.58.0` (web API servisi)
+    - `timm`, `scikit-learn`, `matplotlib`, `python-multipart` (model omurgası, metrikler, grafikler ve dosya yükleme)
+  - Kurulum sonrasında GPU PyTorch'umuzun (`torch 2.14.1+cu126`, `CUDA: True`) bozulmadığını doğruladık.
+  - Tüm ana paket sürümlerini [backend/requirements.txt](backend/requirements.txt) dosyasına kaydettik.
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Her kütüphane ne rol üstleniyor?**
+    - `timm` (*PyTorch Image Models*): PatchCore'un görüntüleri anlamak için kullandığı, milyonlarca fotoğrafla önceden eğitilmiş (pretrained) görme ağlarını (örn. ResNet, WideResNet) sağlar.
+    - `lightning`: Anomalib'in arka planda eğitim döngüsünü (GPU'ya taşıma, ilerleme çubuğu, model kaydetme) otomatik yönetmesini sağlar.
+    - `python-multipart`: FastAPI'nin Angular'dan gelen fotoğraf yükleme (`multipart/form-data`) isteklerini okuyabilmesi için gerekir.
+  - **`requirements.txt` neden önemli?** Projeyi yarın başka bir bilgisayara taşıdığında veya GitHub'a koyduğunda, herkesin tek komutla (`pip install -r requirements.txt`) aynı çalışan sürümleri kurabilmesini sağlar.
+  - **Kritik kontrol:** Yeni paketler kurulduktan sonra `CUDA: True` kontrolünü tekrar yapmak iyi bir alışkanlıktır; çünkü bazı paketler farkında olmadan GPU PyTorch'un üstüne CPU sürümünü kurabilir. Bizde tertemiz kaldı!
 
 ---
 

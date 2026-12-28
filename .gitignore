@@ -1,0 +1,39 @@
+# Python & Virtual Environment
+backend/venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Deep Learning Datasets, Weights, Outputs & Logs (Büyük dosyalar Git'e eklenmez)
+backend/data/mvtec/
+backend/data/yolo_dataset/
+backend/data/videos/
+backend/weights/
+backend/outputs/
+results/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.mp4
+*.avi
+*.tar.xz
+*.zip
+*.db
+*.sqlite3
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
