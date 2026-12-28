@@ -1,0 +1,254 @@
+.history-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+.sub-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pills {
+  display: inline-flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.filter-pills button {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-pills button.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+
+.filter-pills button.good-tab.active {
+  background: #059669;
+}
+
+.filter-pills button.defect-tab.active {
+  background: #dc2626;
+}
+
+.btn-mini {
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mini:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-mini.danger {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  background: transparent;
+}
+
+.btn-mini.danger:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.history-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  background: #131c2e;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.history-table tbody tr {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.history-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.history-table tbody tr.row-defect {
+  background: rgba(239, 68, 68, 0.04);
+}
+
+.history-table tbody tr.row-defect:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.history-table td {
+  padding: 9px 16px;
+  vertical-align: middle;
+}
+
+.row-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 2px solid var(--status-good);
+  display: block;
+}
+
+.row-thumb.defect {
+  border-color: var(--status-defect);
+}
+
+.id-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.source-chip {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.status-badge.good {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.status-badge.defect {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.score-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+
+.mini-bar {
+  position: relative;
+  width: 78px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--status-good);
+}
+
+.mini-fill.defect {
+  background: var(--status-defect);
+}
+
+.mini-pin {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 11px;
+  background: #fde047;
+}
+
+.score-num small {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.time-col {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.btn-inspect {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-inspect:hover {
+  border-color: var(--accent-cyan);
+  color: #67e8f9;
+}
+
+.empty-table {
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}

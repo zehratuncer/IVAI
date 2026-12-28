@@ -254,13 +254,19 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **Bileşen Tabanlı Mimari (Smart vs. Dumb Components):** Tüm kodları tek dosyaya yığmak yerine, ana `App` bileşeni veriyi/API'yi yönetiyor (*Smart*), alt bileşenler (`ConveyorMonitorComponent`, `ManualInspectorComponent`) ise Angular `input()` / `output()` sinyalleriyle temiz ve yeniden kullanılabilir biçimde çalışıyor.
   - **Canlı Eşik Ayarı (Human-in-the-Loop):** Gerçek fabrikalarda kalite mühendisleri üretim hassasiyetine göre karar eşiğini (`threshold`) canlı ayarlar. Sürgüyü `0.25`'e çekip sağlam şişeleri bile nasıl alarm verdiğini, `0.75`'e çekip küçük kusurlara nasıl tolerans gösterdiğini gözünle test edebilirsin!
 
-### - [ ] Adım 6.3: Kalite Kontrol Geçmişi, Isı Haritası İnceleme ve Grafikler
+### - [x] Adım 6.3: Kalite Kontrol Geçmişi, Isı Haritası İnceleme ve Grafikler
 - **Ne Yapılacak?**
   Geçmiş kontroller tablosunu (filtreleme: Tümü / Sağlam / Kusurlu), satıra tıklayınca orijinal görüntü ile PatchCore ısı haritasını yan yana gösteren inceleme penceresini ve özet grafikleri ekleyeceğiz.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - Dashboard'ı tamamlayan 3 yeni standalone Angular bileşeni oluşturup ana ekrana bağladık:
+    1. [analytics-panel.component.ts](frontend/src/app/components/analytics-panel/analytics-panel.component.ts) — Harici ağır kütüphane olmadan saf etkileşimli **SVG** ile çizilen **Canlı Kusur Skoru Zaman Çizelgesi** (son 25 şişe + sarı kesikli eşik çizgisi + noktaya tıklayıp detay açma!) ve **Kalite Dağılım Halkası (Donut Chart)**.
+    2. [inspection-history.component.ts](frontend/src/app/components/inspection-history/inspection-history.component.ts) — `Tümü / Sağlam / Kusurlu` filtrelemeli canlı kayıt tablosu (küçük önizleme, skor çubuğu, YOLO güveni, GPU süresi) + tek tıkla **CSV Rapor İndirme** ve geçmiş temizleme.
+    3. [inspection-detail-modal.component.ts](frontend/src/app/components/inspection-detail-modal/inspection-detail-modal.component.ts) — Herhangi bir satıra veya grafik noktasına tıklanınca açılan **3'lü Yan Yana Karşılaştırma Modalı** (**1. Orijinal Kırpılmış Şişe** | **2. PatchCore Isı Haritası** | **3. Bindirme & Kontur**) + teknik detay kartları (`ESC` ile kapatma).
+  - `npm run build` sıfır hata ve sıfır uyarı ile derlendi (toplam ilk yükleme sadece `~58 kB` sıkıştırılmış)!
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Açıklanabilir Yapay Zekâ (*Explainable AI — XAI*):** Bir fabrikada yapay zekânın sadece *"KUSURLU"* demesi operatöre yetmez; *"Neden kusurlu dedi?"* sorusunu kanıtlaması gerekir. Orijinal fotoğraf + Isı Haritası + Konturlu Bindirme modalıyla modelin kararını şeffaf ve denetlenebilir hale getirdik.
+  - **Türetilmiş Sinyaller (`computed()`):** Filtrelenmiş tablo satırları, donut yüzdeleri ve SVG koordinatlarını `computed()` sinyalleriyle hesapladık; böylece WebSocket'ten yeni bir şişe geldiği an grafikler ve tablo kendini otomatik ve verimli şekilde yeniden çiziyor.
+  - **CSV Raporlama:** Endüstriyel kalite kontrol panellerinde vardiya sonu raporunu Excel'e almak temel bir ihtiyaçtır; tarayıcı tarafında `Blob` ile sunucuyu yormadan anında `.csv` çıktısı ürettik.
 
 ---
 

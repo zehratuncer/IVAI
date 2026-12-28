@@ -1,0 +1,151 @@
+<section class="analytics-grid">
+  <!-- Sol Grafik: Canlı Kusur Skoru Zaman Çizelgesi -->
+  <article class="panel-card">
+    <div class="panel-header">
+      <div class="header-left">
+        <h2>Canlı Kusur Skoru Akışı (Son 25 Şişe)</h2>
+        <span class="sub-hint">Herhangi bir noktaya tıklayıp ısı haritasını inceleyebilirsin</span>
+      </div>
+      <span class="legend-inline mono">
+        <span class="lg-dot good"></span> Sağlam
+        <span class="lg-dot defect"></span> Kusurlu
+        <span class="lg-line"></span> Eşik ({{ threshold().toFixed(2) }})
+      </span>
+    </div>
+
+    <div class="chart-body">
+      @if (timelinePoints().length > 0) {
+        <svg [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH" class="timeline-svg">
+          <!-- Yatay kılavuz çizgileri -->
+          @for (tick of [0, 0.25, 0.5, 0.75, 1.0]; track tick) {
+            <line
+              [attr.x1]="padLeft"
+              [attr.x2]="chartW - padRight"
+              [attr.y1]="padTop + (1 - tick) * plotH"
+              [attr.y2]="padTop + (1 - tick) * plotH"
+              class="grid-line"
+            />
+            <text
+              [attr.x]="padLeft - 8"
+              [attr.y]="padTop + (1 - tick) * plotH + 4"
+              class="axis-label mono"
+              text-anchor="end"
+            >
+              {{ tick.toFixed(2) }}
+            </text>
+          }
+
+          <!-- Kesikli Eşik Çizgisi (Threshold) -->
+          <line
+            [attr.x1]="padLeft"
+            [attr.x2]="chartW - padRight"
+            [attr.y1]="thresholdY()"
+            [attr.y2]="thresholdY()"
+            class="threshold-line"
+          />
+
+          <!-- Bağlantı çizgisi -->
+          @if (timelinePoints().length > 1) {
+            <polyline [attr.points]="polylinePoints()" class="trend-line" />
+          }
+
+          <!-- Çubuklar ve Tıklanabilir Noktalar -->
+          @for (pt of timelinePoints(); track pt.record.id) {
+            <g class="point-group" (click)="recordSelected.emit(pt.record)">
+              <title>
+                Kayıt #{{ pt.record.id }} | {{ pt.record.is_defective ? 'KUSURLU' : 'SAĞLAM' }} | Skor: {{ pt.record.anomaly_score.toFixed(3) }}
+              </title>
+              <rect
+                [attr.x]="pt.x - 4"
+                [attr.y]="pt.y"
+                width="8"
+                [attr.height]="pt.barHeight"
+                rx="3"
+                [class.bar-defect]="pt.record.is_defective"
+                [class.bar-good]="!pt.record.is_defective"
+              />
+              <circle
+                [attr.cx]="pt.x"
+                [attr.cy]="pt.y"
+                r="5.5"
+                [class.dot-defect]="pt.record.is_defective"
+                [class.dot-good]="!pt.record.is_defective"
+              />
+            </g>
+          }
+
+          <!-- Alt eksen etiketi -->
+          <text [attr.x]="padLeft" [attr.y]="chartH - 5" class="axis-caption">← Eski</text>
+          <text
+            [attr.x]="chartW - padRight"
+            [attr.y]="chartH - 5"
+            class="axis-caption"
+            text-anchor="end"
+          >
+            En Yeni →
+          </text>
+        </svg>
+      } @else {
+        <div class="empty-chart">
+          Henüz analiz kaydı yok. Bandı başlattığında veya fotoğraf yüklediğinde canlı skor grafiği burada oluşacak.
+        </div>
+      }
+    </div>
+  </article>
+
+  <!-- Sağ Grafik: Kalite Dağılım Halkası (Donut Chart) -->
+  <article class="panel-card">
+    <div class="panel-header">
+      <h2>Kalite Dağılım Özeti</h2>
+      <span class="mono avg-chip">Ort. Skor: {{ stats().avg_anomaly_score.toFixed(3) }}</span>
+    </div>
+
+    <div class="donut-body">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 150 150" class="donut-svg">
+          <circle cx="75" cy="75" [attr.r]="donutRadius" class="donut-bg" />
+          @if (stats().total > 0) {
+            <!-- Sağlam dilimi -->
+            <circle
+              cx="75"
+              cy="75"
+              [attr.r]="donutRadius"
+              class="donut-seg good"
+              [attr.stroke-dasharray]="goodDash() + ' ' + donutCircumference"
+              transform="rotate(-90 75 75)"
+            />
+            <!-- Kusurlu dilimi -->
+            <circle
+              cx="75"
+              cy="75"
+              [attr.r]="donutRadius"
+              class="donut-seg defect"
+              [attr.stroke-dasharray]="defectDash() + ' ' + donutCircumference"
+              [attr.stroke-dashoffset]="-goodDash()"
+              transform="rotate(-90 75 75)"
+            />
+          }
+        </svg>
+        <div class="donut-center">
+          <strong class="mono">{{ stats().total }}</strong>
+          <span>TOPLAM</span>
+        </div>
+      </div>
+
+      <div class="donut-metrics">
+        <div class="metric-row good">
+          <span class="m-label">Sağlam (GOOD)</span>
+          <strong class="mono">{{ stats().good }} (%{{ goodPercent().toFixed(1) }})</strong>
+        </div>
+        <div class="metric-row defect">
+          <span class="m-label">Kusurlu (DEFECTIVE)</span>
+          <strong class="mono">{{ stats().defective }} (%{{ defectPercent().toFixed(1) }})</strong>
+        </div>
+        <div class="metric-row neutral">
+          <span class="m-label">Ort. GPU Süresi</span>
+          <strong class="mono">{{ stats().avg_inference_ms.toFixed(1) }} ms</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

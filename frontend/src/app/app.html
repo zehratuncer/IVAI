@@ -65,7 +65,7 @@
       </article>
     </section>
 
-    <!-- İki Sütunlu Ana Kontrol Alanı: Sol = Canlı Bant, Sağ = Manuel Test -->
+    <!-- Canlı Bant İzleme + Manuel Fotoğraf Testi -->
     <section class="workspace-columns">
       <app-conveyor-monitor
         [status]="streamStatus()"
@@ -85,5 +85,26 @@
         (inspected)="onManualInspected($event)"
       />
     </section>
+
+    <!-- Canlı Skor Zaman Çizelgesi + Kalite Dağılım Halkası -->
+    <app-analytics-panel
+      [records]="inspections()"
+      [stats]="stats()"
+      [threshold]="activeThreshold()"
+      (recordSelected)="selectedRecord.set($event)"
+    />
+
+    <!-- Filtrelenebilir Kalite Kontrol Geçmişi Tablosu -->
+    <app-inspection-history
+      [records]="inspections()"
+      (recordSelected)="selectedRecord.set($event)"
+      (clearRequested)="onClearHistory()"
+    />
   </main>
+
+  <!-- 3'lü Yan Yana Isı Haritası Detay İnceleme Modalı -->
+  <app-inspection-detail-modal
+    [record]="selectedRecord()"
+    (closed)="selectedRecord.set(null)"
+  />
 </div>

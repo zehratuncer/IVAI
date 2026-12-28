@@ -1,0 +1,74 @@
+@if (record(); as rec) {
+  <div class="modal-backdrop" (click)="closed.emit()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <!-- Modal Başlığı -->
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span class="verdict-pill" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
+            {{ rec.is_defective ? '⚠ KUSURLU ÜRÜN' : '✓ SAĞLAM ÜRÜN' }}
+          </span>
+          <h3>
+            Kayıt <span class="mono">#{{ rec.id }}</span>
+            <span class="src-tag mono">
+              ({{ rec.source === 'conveyor' ? 'Üretim Bandı #' + rec.track_id : 'Manuel Fotoğraf Testi' }})
+            </span>
+          </h3>
+        </div>
+        <button type="button" class="close-btn" (click)="closed.emit()" aria-label="Kapat">
+          ✕
+        </button>
+      </header>
+
+      <!-- 3'lü Yan Yana Karşılaştırma -->
+      <div class="triptych">
+        <figure class="img-box">
+          <figcaption>1. Orijinal Kırpılmış Şişe</figcaption>
+          <img [src]="api.resolveMediaUrl(rec.original_url)" alt="Orijinal şişe" />
+        </figure>
+
+        <figure class="img-box">
+          <figcaption>2. PatchCore Isı Haritası (Heatmap)</figcaption>
+          <img [src]="api.resolveMediaUrl(rec.heatmap_url)" alt="PatchCore ısı haritası" />
+        </figure>
+
+        <figure class="img-box highlight" [class.defect]="rec.is_defective">
+          <figcaption>3. Kusur Bindirme &amp; Kontur</figcaption>
+          <img [src]="api.resolveMediaUrl(rec.overlay_url)" alt="Bindirme görünümü" />
+        </figure>
+      </div>
+
+      <!-- Teknik Detay Kartları -->
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span>Kusur Skoru</span>
+          <strong class="mono" [class.text-defect]="rec.is_defective" [class.text-good]="!rec.is_defective">
+            {{ rec.anomaly_score.toFixed(4) }}
+          </strong>
+        </div>
+        <div class="meta-item">
+          <span>Karar Eşiği (Margin)</span>
+          <strong class="mono">{{ rec.threshold.toFixed(2) }} ({{ marginText(rec) }})</strong>
+        </div>
+        <div class="meta-item">
+          <span>YOLO Tespit Güveni</span>
+          <strong class="mono">%{{ (rec.yolo_confidence * 100).toFixed(1) }}</strong>
+        </div>
+        <div class="meta-item">
+          <span>GPU Analiz Süresi</span>
+          <strong class="mono">{{ rec.inference_ms.toFixed(1) }} ms</strong>
+        </div>
+        <div class="meta-item">
+          <span>Tarih / Saat</span>
+          <strong class="mono">{{ formatDateTime(rec.created_at) }}</strong>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="color-legend">
+          Isı Haritası Renk Skalası: <strong>Mavi</strong> = Normal Doku • <strong>Sarı / Kırmızı</strong> = Anomali (Kırık, Çatlak veya Leke)
+        </span>
+        <button type="button" class="btn-close-footer" (click)="closed.emit()">Kapat (ESC)</button>
+      </footer>
+    </div>
+  </div>
+}

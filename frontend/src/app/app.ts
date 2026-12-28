@@ -9,10 +9,19 @@ import {
 } from './models/inspection.model';
 import { ConveyorMonitorComponent } from './components/conveyor-monitor/conveyor-monitor.component';
 import { ManualInspectorComponent } from './components/manual-inspector/manual-inspector.component';
+import { AnalyticsPanelComponent } from './components/analytics-panel/analytics-panel.component';
+import { InspectionHistoryComponent } from './components/inspection-history/inspection-history.component';
+import { InspectionDetailModalComponent } from './components/inspection-detail-modal/inspection-detail-modal.component';
 
 @Component({
   selector: 'app-root',
-  imports: [ConveyorMonitorComponent, ManualInspectorComponent],
+  imports: [
+    ConveyorMonitorComponent,
+    ManualInspectorComponent,
+    AnalyticsPanelComponent,
+    InspectionHistoryComponent,
+    InspectionDetailModalComponent,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -33,9 +42,11 @@ export class App implements OnInit, OnDestroy {
     avg_inference_ms: 0,
   });
   readonly streamStatus = signal<StreamStatusResponse | null>(null);
-  readonly latestRecord = signal<InspectionRecord | null>(null);
+  readonly inspections = signal<InspectionRecord[]>([]);
+  readonly selectedRecord = signal<InspectionRecord | null>(null);
   readonly lastSyncError = signal<string | null>(null);
 
+  readonly latestRecord = computed(() => this.inspections()[0] ?? null);
   readonly activeThreshold = computed(() => this.streamStatus()?.threshold ?? 0.5);
 
   ngOnInit(): void {
@@ -46,14 +57,19 @@ export class App implements OnInit, OnDestroy {
       if (ev.stats) this.stats.set(ev.stats);
       if (ev.status) this.streamStatus.set(ev.status);
       if (ev.type === 'inspection' && ev.record) {
-        this.latestRecord.set(ev.record);
+        const rec = ev.record;
+        this.inspections.update((prev) => {
+          // Aynı kayıt iki kez eklenmesin (manuel + WS çakışma koruması)
+          if (prev.some((item) => item.id === rec.id)) return prev;
+          return [rec, ...prev].slice(0, 100);
+        });
       }
       if (ev.type === 'cleared') {
-        this.latestRecord.set(null);
+        this.inspections.set([]);
+        this.selectedRecord.set(null);
       }
     });
 
-    // Canlı oynatma sırasında FPS ve ilerleme çubuğunu akıcı güncelle
     this.statusTimer = setInterval(() => {
       const st = this.streamStatus();
       if (this.apiOnline() && st?.running && !st.paused) {
@@ -97,10 +113,8 @@ export class App implements OnInit, OnDestroy {
       error: () => {},
     });
 
-    this.api.listInspections(1).subscribe({
-      next: (items) => {
-        if (items.length > 0) this.latestRecord.set(items[0]);
-      },
+    this.api.listInspections(100).subscribe({
+      next: (items) => this.inspections.set(items),
       error: () => {},
     });
   }
@@ -122,9 +136,20 @@ export class App implements OnInit, OnDestroy {
       next: (st) => {
         this.streamStatus.set(st);
         if (clearHistory) {
-          this.latestRecord.set(null);
+          this.inspections.set([]);
+          this.selectedRecord.set(null);
           this.api.getStats().subscribe((s) => this.stats.set(s));
         }
+      },
+    });
+  }
+
+  onClearHistory(): void {
+    this.api.clearInspections().subscribe({
+      next: () => {
+        this.inspections.set([]);
+        this.selectedRecord.set(null);
+        this.api.getStats().subscribe((s) => this.stats.set(s));
       },
     });
   }
@@ -148,7 +173,10 @@ export class App implements OnInit, OnDestroy {
   }
 
   onManualInspected(record: InspectionRecord): void {
-    this.latestRecord.set(record);
+    this.inspections.update((prev) => {
+      if (prev.some((item) => item.id === record.id)) return prev;
+      return [record, ...prev].slice(0, 100);
+    });
     this.api.getStats().subscribe((s) => this.stats.set(s));
   }
 }

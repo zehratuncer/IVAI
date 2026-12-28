@@ -1,0 +1,140 @@
+<section class="panel-card history-card">
+  <div class="panel-header">
+    <div class="header-left">
+      <h2>Kalite Kontrol Geçmişi</h2>
+      <span class="sub-hint">Detaylı orijinal + ısı haritası karşılaştırması için herhangi bir satıra tıkla</span>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="filter-pills">
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'ALL'"
+          (click)="activeFilter.set('ALL')"
+        >
+          Tümü ({{ records().length }})
+        </button>
+        <button
+          type="button"
+          class="good-tab"
+          [class.active]="activeFilter() === 'GOOD'"
+          (click)="activeFilter.set('GOOD')"
+        >
+          Sağlam ({{ goodCount() }})
+        </button>
+        <button
+          type="button"
+          class="defect-tab"
+          [class.active]="activeFilter() === 'DEFECTIVE'"
+          (click)="activeFilter.set('DEFECTIVE')"
+        >
+          Kusurlu ({{ defectCount() }})
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn-mini"
+        [disabled]="filteredRecords().length === 0"
+        (click)="exportCsv()"
+      >
+        ⬇ CSV Rapor
+      </button>
+
+      <button
+        type="button"
+        class="btn-mini danger"
+        [disabled]="records().length === 0"
+        (click)="clearRequested.emit()"
+      >
+        🗑 Temizle
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    @if (filteredRecords().length > 0) {
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Önizleme</th>
+            <th>Kayıt / Kaynak</th>
+            <th>Karar</th>
+            <th>Kusur Skoru (Eşik)</th>
+            <th>YOLO Güven</th>
+            <th>GPU Süre</th>
+            <th>Saat</th>
+            <th>Detay</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rec of filteredRecords(); track rec.id) {
+            <tr
+              [class.row-defect]="rec.is_defective"
+              (click)="recordSelected.emit(rec)"
+            >
+              <td>
+                <img
+                  class="row-thumb"
+                  [class.defect]="rec.is_defective"
+                  [src]="api.resolveMediaUrl(rec.overlay_url)"
+                  alt="Şişe önizleme"
+                  loading="lazy"
+                />
+              </td>
+              <td>
+                <div class="id-cell">
+                  <strong class="mono">#{{ rec.id }}</strong>
+                  <span class="source-chip mono">
+                    {{ rec.source === 'conveyor' ? 'BANT #' + rec.track_id : 'MANUEL' }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
+                  {{ rec.is_defective ? 'KUSURLU' : 'SAĞLAM' }}
+                </span>
+              </td>
+              <td>
+                <div class="score-cell">
+                  <div class="mini-bar">
+                    <div
+                      class="mini-fill"
+                      [class.defect]="rec.is_defective"
+                      [style.width.%]="rec.anomaly_score * 100"
+                    ></div>
+                    <div class="mini-pin" [style.left.%]="rec.threshold * 100"></div>
+                  </div>
+                  <span class="mono score-num">
+                    {{ rec.anomaly_score.toFixed(3) }}
+                    <small>/ {{ rec.threshold.toFixed(2) }}</small>
+                  </span>
+                </div>
+              </td>
+              <td class="mono">%{{ (rec.yolo_confidence * 100).toFixed(1) }}</td>
+              <td class="mono">{{ rec.inference_ms.toFixed(1) }} ms</td>
+              <td class="mono time-col">{{ formatTime(rec.created_at) }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn-inspect"
+                  (click)="$event.stopPropagation(); recordSelected.emit(rec)"
+                >
+                  🔍 İncele
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="empty-table">
+        @if (records().length === 0) {
+          Henüz kayıtlı kalite kontrol sonucu yok. Canlı bandı başlat veya sağdan fotoğraf yükle.
+        } @else {
+          Seçili filtreye uygun kayıt bulunamadı.
+        }
+      </div>
+    }
+  </div>
+</section>
