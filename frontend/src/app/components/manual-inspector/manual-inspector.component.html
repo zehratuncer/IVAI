@@ -1,7 +1,7 @@
 <section class="panel-card manual-card">
   <div class="panel-header">
-    <h2>Manuel Fotoğraf Testi</h2>
-    <span class="badge-chip mono">Eşik: {{ threshold().toFixed(2) }}</span>
+    <h2>{{ i18n.t().manualTitle }}</h2>
+    <span class="badge-chip mono">{{ i18n.t().thresholdShort }} {{ threshold().toFixed(2) }}</span>
   </div>
 
   <div class="manual-body">
@@ -22,12 +22,12 @@
       />
       @if (isAnalyzing()) {
         <div class="spinner"></div>
-        <strong>GPU Analiz Ediyor...</strong>
-        <span>PatchCore kusur haritası hesaplanıyor</span>
+        <strong>{{ i18n.t().analyzingTitle }}</strong>
+        <span>{{ i18n.t().analyzingSub }}</span>
       } @else {
         <span class="drop-icon">📤</span>
-        <strong>Şişe Fotoğrafı Sürükle veya Seç</strong>
-        <span>PNG / JPG • MVTec test görselleriyle anında dene</span>
+        <strong>{{ i18n.t().dropTitle }}</strong>
+        <span>{{ i18n.t().dropSub }}</span>
       }
     </label>
 
@@ -41,9 +41,9 @@
         <div class="result-header">
           <div class="verdict-block">
             <span class="verdict-badge" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
-              {{ rec.is_defective ? '⚠ KUSURLU' : '✓ SAĞLAM' }}
+              {{ rec.is_defective ? '⚠ ' + i18n.t().verdictDefective : '✓ ' + i18n.t().verdictGood }}
             </span>
-            <span class="mono score-big">Skor: {{ rec.anomaly_score.toFixed(3) }}</span>
+            <span class="mono score-big">{{ i18n.t().scorePrefix }} {{ rec.anomaly_score.toFixed(3) }}</span>
           </div>
           <span class="mono ms-pill">{{ rec.inference_ms.toFixed(1) }} ms</span>
         </div>
@@ -55,34 +55,34 @@
             [class.active]="activeView() === 'overlay'"
             (click)="activeView.set('overlay')"
           >
-            Bindirme (Kontur)
+            {{ i18n.t().tabOverlay }}
           </button>
           <button
             type="button"
             [class.active]="activeView() === 'heatmap'"
             (click)="activeView.set('heatmap')"
           >
-            Isı Haritası
+            {{ i18n.t().tabHeatmap }}
           </button>
           <button
             type="button"
             [class.active]="activeView() === 'original'"
             (click)="activeView.set('original')"
           >
-            Orijinal
+            {{ i18n.t().tabOriginal }}
           </button>
         </div>
 
         <div class="result-image-frame">
-          <img [src]="currentImageUrl(rec)" alt="Analiz görseli" />
+          <img [src]="currentImageUrl(rec)" alt="Inspection visualization" />
         </div>
       </div>
     } @else {
       <div class="empty-hint">
         <p>
-          <strong>İpucu:</strong> <code>backend/data/mvtec/bottle/test/</code> altındaki
-          <em>good</em>, <em>broken_large</em>, <em>broken_small</em> veya <em>contamination</em>
-          fotoğraflarından herhangi birini buraya sürükleyip 80 ms içinde ısı haritasını görebilirsin!
+          <strong>{{ i18n.t().manualHintLabel }}</strong>
+          <code>backend/data/mvtec/bottle/test/</code>
+          {{ i18n.t().manualHintSuffix }}
         </p>
       </div>
     }

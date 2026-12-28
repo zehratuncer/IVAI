@@ -1,5 +1,6 @@
 import { Component, HostListener, inject, input, output } from '@angular/core';
 import { IvaiApiService } from '../../services/ivai-api.service';
+import { I18nService } from '../../services/i18n.service';
 import { InspectionRecord } from '../../models/inspection.model';
 
 @Component({
@@ -10,6 +11,7 @@ import { InspectionRecord } from '../../models/inspection.model';
 })
 export class InspectionDetailModalComponent {
   readonly api = inject(IvaiApiService);
+  readonly i18n = inject(I18nService);
 
   readonly record = input<InspectionRecord | null>(null);
   readonly closed = output<void>();
@@ -24,7 +26,7 @@ export class InspectionDetailModalComponent {
   formatDateTime(iso: string): string {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleString('tr-TR');
+    return d.toLocaleString(this.i18n.t().locale);
   }
 
   marginText(rec: InspectionRecord): string {

@@ -7,19 +7,19 @@
       </div>
       <div class="brand-text">
         <h1>Industrial Vision AI</h1>
-        <span class="brand-sub">Akıllı Kalite Kontrol Paneli • Bottle Inspection Line #01</span>
+        <span class="brand-sub">{{ i18n.t().brandSub }}</span>
       </div>
     </div>
 
     <div class="status-cluster">
       <div class="status-pill" [class.online]="apiOnline()" [class.offline]="!apiOnline()">
         <span class="dot"></span>
-        <span>API: {{ apiOnline() ? 'BAĞLI' : 'KAPALI' }}</span>
+        <span>{{ apiOnline() ? i18n.t().apiConnected : i18n.t().apiOffline }}</span>
       </div>
 
       <div class="status-pill" [class.online]="wsConnected()" [class.offline]="!wsConnected()">
         <span class="dot"></span>
-        <span>WS: {{ wsConnected() ? 'CANLI' : 'BEKLİYOR' }}</span>
+        <span>{{ wsConnected() ? i18n.t().wsLive : i18n.t().wsWaiting }}</span>
       </div>
 
       @if (health(); as h) {
@@ -28,15 +28,35 @@
         </div>
       }
 
+      <!-- TR / EN Dil Seçici -->
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button
+          type="button"
+          class="lang-btn mono"
+          [class.active]="i18n.lang() === 'tr'"
+          (click)="i18n.setLang('tr')"
+        >
+          TR
+        </button>
+        <button
+          type="button"
+          class="lang-btn mono"
+          [class.active]="i18n.lang() === 'en'"
+          (click)="i18n.setLang('en')"
+        >
+          EN
+        </button>
+      </div>
+
       <button class="btn-ghost" type="button" (click)="refreshSystemState()">
-        ↻ Yenile
+        ↻ {{ i18n.t().refresh }}
       </button>
     </div>
   </header>
 
   @if (lastSyncError(); as err) {
     <div class="alert-banner">
-      <strong>Bağlantı Bekleniyor:</strong> {{ err }}
+      <strong>{{ i18n.t().connectionWaiting }}</strong> {{ err }}
     </div>
   }
 
@@ -45,49 +65,51 @@
     <section class="kpi-strip">
       <article class="kpi-card has-tooltip" tabindex="0">
         <div class="kpi-head">
-          <span class="kpi-label">TOPLAM DENETİM</span>
+          <span class="kpi-label">{{ i18n.t().kpiTotalLabel }}</span>
           <span class="info-dot" aria-hidden="true">?</span>
         </div>
         <strong class="kpi-value mono">{{ stats().total }}</strong>
-        <span class="kpi-hint">Kayıtlı şişe sayısı</span>
+        <span class="kpi-hint">{{ i18n.t().kpiTotalHint }}</span>
         <div class="kpi-tooltip" role="tooltip">
-          Üretim bandından geçerek veya manuel fotoğraf yüklenerek yapay zekâ tarafından kontrol edilen toplam şişe sayısı.
+          {{ i18n.t().kpiTotalTooltip }}
         </div>
       </article>
 
       <article class="kpi-card good has-tooltip" tabindex="0">
         <div class="kpi-head">
-          <span class="kpi-label">SAĞLAM (GOOD)</span>
+          <span class="kpi-label">{{ i18n.t().kpiGoodLabel }}</span>
           <span class="info-dot" aria-hidden="true">?</span>
         </div>
         <strong class="kpi-value mono">{{ stats().good }}</strong>
-        <span class="kpi-hint">Kalite onaylı ürün</span>
+        <span class="kpi-hint">{{ i18n.t().kpiGoodHint }}</span>
         <div class="kpi-tooltip" role="tooltip">
-          Kusur skoru belirlenen eşik değerinin altında kalan; kırık, çatlak veya leke tespit edilmeyen kalite onaylı şişeler.
+          {{ i18n.t().kpiGoodTooltip }}
         </div>
       </article>
 
       <article class="kpi-card defect has-tooltip" tabindex="0">
         <div class="kpi-head">
-          <span class="kpi-label">KUSURLU (DEFECTIVE)</span>
+          <span class="kpi-label">{{ i18n.t().kpiDefectLabel }}</span>
           <span class="info-dot" aria-hidden="true">?</span>
         </div>
         <strong class="kpi-value mono">{{ stats().defective }}</strong>
-        <span class="kpi-hint">Kırık / çatlak / kirlilik</span>
+        <span class="kpi-hint">{{ i18n.t().kpiDefectHint }}</span>
         <div class="kpi-tooltip" role="tooltip">
-          PatchCore modeli tarafından kırık, çatlak veya yabancı madde/leke tespit edilen ve hattan ayrılması gereken şişeler.
+          {{ i18n.t().kpiDefectTooltip }}
         </div>
       </article>
 
       <article class="kpi-card cyan has-tooltip" tabindex="0">
         <div class="kpi-head">
-          <span class="kpi-label">KUSUR ORANI (FİRE)</span>
+          <span class="kpi-label">{{ i18n.t().kpiRateLabel }}</span>
           <span class="info-dot" aria-hidden="true">?</span>
         </div>
         <strong class="kpi-value mono">%{{ stats().defect_rate.toFixed(1) }}</strong>
-        <span class="kpi-hint">Ort. GPU süresi: {{ stats().avg_inference_ms.toFixed(1) }} ms</span>
+        <span class="kpi-hint">
+          {{ i18n.t().kpiRateHintPrefix }} {{ stats().avg_inference_ms.toFixed(1) }} ms
+        </span>
         <div class="kpi-tooltip" role="tooltip">
-          Kontrol edilen şişelerin yüzde kaçının kusurlu çıktığını gösterir (Kusurlu ÷ Toplam). Yapay zekânın hata oranı değil, üretim bandının fire oranıdır.
+          {{ i18n.t().kpiRateTooltip }}
         </div>
       </article>
     </section>

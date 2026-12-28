@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { I18nService } from '../../services/i18n.service';
 import { InspectionRecord, StatsResponse } from '../../models/inspection.model';
 
 interface TimelinePoint {
@@ -15,6 +16,7 @@ interface TimelinePoint {
   styleUrl: './analytics-panel.component.scss',
 })
 export class AnalyticsPanelComponent {
+  readonly i18n = inject(I18nService);
   readonly records = input<InspectionRecord[]>([]);
   readonly stats = input<StatsResponse>({
     total: 0,

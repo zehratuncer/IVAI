@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { IvaiApiService } from '../../services/ivai-api.service';
+import { I18nService } from '../../services/i18n.service';
 import { InspectionRecord } from '../../models/inspection.model';
 
 type FilterMode = 'ALL' | 'GOOD' | 'DEFECTIVE';
@@ -12,6 +13,7 @@ type FilterMode = 'ALL' | 'GOOD' | 'DEFECTIVE';
 })
 export class InspectionHistoryComponent {
   readonly api = inject(IvaiApiService);
+  readonly i18n = inject(I18nService);
 
   readonly records = input<InspectionRecord[]>([]);
   readonly recordSelected = output<InspectionRecord>();
@@ -33,7 +35,7 @@ export class InspectionHistoryComponent {
   formatTime(iso: string): string {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleTimeString('tr-TR', {
+    return d.toLocaleTimeString(this.i18n.t().locale, {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
@@ -76,7 +78,7 @@ export class InspectionHistoryComponent {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ivai_kalite_raporu_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${this.i18n.t().csvPrefix}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

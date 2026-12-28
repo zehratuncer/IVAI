@@ -2,15 +2,15 @@
   <!-- Panel Başlığı -->
   <div class="panel-header">
     <div class="title-group">
-      <h2>Canlı Üretim Bandı Kamerası</h2>
+      <h2>{{ i18n.t().liveMonitorTitle }}</h2>
       @if (isActivelyRunning()) {
         <span class="live-badge active">
-          <span class="pulse-dot"></span> CANLI DENETİM
+          <span class="pulse-dot"></span> {{ i18n.t().badgeLive }}
         </span>
       } @else if (isPaused()) {
-        <span class="live-badge paused">❚❚ DURAKLATILDI</span>
+        <span class="live-badge paused">❚❚ {{ i18n.t().badgePaused }}</span>
       } @else {
-        <span class="live-badge idle">● HAZIR</span>
+        <span class="live-badge idle">● {{ i18n.t().badgeReady }}</span>
       }
     </div>
 
@@ -18,7 +18,7 @@
       <div class="telemetry-pills mono">
         <span class="tele-item">{{ st.fps.toFixed(1) }} FPS</span>
         <span class="tele-sep">•</span>
-        <span class="tele-item">Kare {{ st.frame_index }} / {{ st.total_frames }}</span>
+        <span class="tele-item">{{ i18n.t().frameWord }} {{ st.frame_index }} / {{ st.total_frames }}</span>
       </div>
     }
   </div>
@@ -29,12 +29,12 @@
       <img
         class="mjpeg-feed"
         [src]="api.streamVideoUrl"
-        alt="IVAI Canlı Üretim Bandı Akışı"
+        alt="IVAI Live Conveyor Stream"
       />
     } @else {
       <div class="offline-stage">
         <span class="offline-icon">📡</span>
-        <p>Canlı kamera akışı için FastAPI backend sunucusu bekleniyor...</p>
+        <p>{{ i18n.t().offlineCamera }}</p>
       </div>
     }
 
@@ -55,7 +55,7 @@
           [disabled]="!apiOnline()"
           (click)="startClicked.emit()"
         >
-          ▶ {{ isPaused() ? 'Devam Et' : 'Bandı Başlat' }}
+          ▶ {{ isPaused() ? i18n.t().btnResume : i18n.t().btnStart }}
         </button>
       } @else {
         <button
@@ -64,7 +64,7 @@
           [disabled]="!apiOnline()"
           (click)="pauseClicked.emit()"
         >
-          ❚❚ Duraklat
+          ❚❚ {{ i18n.t().btnPause }}
         </button>
       }
 
@@ -74,7 +74,7 @@
         [disabled]="!apiOnline()"
         (click)="resetClicked.emit(false)"
       >
-        ↺ Başa Sar
+        ↺ {{ i18n.t().btnRewind }}
       </button>
 
       <button
@@ -82,15 +82,15 @@
         class="btn btn-danger-outline"
         [disabled]="!apiOnline()"
         (click)="resetClicked.emit(true)"
-        title="Videoyu başa sarar ve tüm geçmiş kayıtları sıfırlar"
+        [title]="i18n.t().btnResetClearTitle"
       >
-        🗑 Sıfırla &amp; Temizle
+        🗑 {{ i18n.t().btnResetClear }}
       </button>
     </div>
 
     <!-- Hız Seçici + Döngü -->
     <div class="speed-group">
-      <span class="ctrl-label">HIZ</span>
+      <span class="ctrl-label">{{ i18n.t().speedLabel }}</span>
       <div class="segmented">
         @for (spd of speedOptions; track spd) {
           <button
@@ -112,7 +112,7 @@
           [disabled]="!apiOnline()"
           (change)="onLoopChange($event)"
         />
-        <span>Döngü</span>
+        <span>{{ i18n.t().loopLabel }}</span>
       </label>
     </div>
   </div>
@@ -122,20 +122,17 @@
     <div class="threshold-head">
       <div class="threshold-title-wrap">
         <div class="threshold-title-row">
-          <span class="ctrl-label">KUSUR KARAR EŞİĞİ (THRESHOLD)</span>
+          <span class="ctrl-label">{{ i18n.t().thresholdLabel }}</span>
           <span class="info-dot" aria-hidden="true">?</span>
         </div>
-        <span class="threshold-help">
-          Düşük eşik daha hassas/titiz, yüksek eşik daha toleranslı kontrol sağlar
-        </span>
+        <span class="threshold-help">{{ i18n.t().thresholdHelp }}</span>
       </div>
       <span class="threshold-value mono">{{ currentThreshold().toFixed(2) }}</span>
     </div>
     <div class="threshold-tooltip" role="tooltip">
-      Yapay zekâ her şişeye <strong>0.00</strong> (kusursuz) ile <strong>1.00</strong> (çok kusurlu) arasında bir skor verir.
-      Skor bu eşik değerine eşit veya büyükse şişe <strong>KUSURLU</strong> sayılır.
-      Sürgüyü sola (<strong>0.20</strong>) çekersen en ufak lekeye bile alarm verir; sağa (<strong>0.85</strong>) çekersen yalnızca belirgin kırıkları yakalar.
-      MVTec şişeleri için en dengeli değer <strong>0.50</strong>'dir.
+      {{ i18n.t().thresholdTooltipLead }} <strong>0.00</strong> {{ i18n.t().thresholdTooltipMid1 }}
+      <strong>1.00</strong> {{ i18n.t().thresholdTooltipMid2 }}
+      <strong>{{ i18n.t().verdictDefective }}</strong> {{ i18n.t().thresholdTooltipMid3 }}
     </div>
     <input
       type="range"
@@ -147,9 +144,9 @@
       (change)="onThresholdInput($event)"
     />
     <div class="threshold-ticks mono">
-      <span>0.20 (Çok Hassas)</span>
-      <span>0.50 (Önerilen)</span>
-      <span>0.85 (Toleranslı)</span>
+      <span>{{ i18n.t().tickSensitive }}</span>
+      <span>{{ i18n.t().tickRecommended }}</span>
+      <span>{{ i18n.t().tickTolerant }}</span>
     </div>
   </div>
 
@@ -159,20 +156,22 @@
       <img
         class="latest-thumb"
         [src]="api.resolveMediaUrl(rec.overlay_url)"
-        alt="Son analiz edilen şişe"
+        alt="Latest inspected bottle"
       />
       <div class="latest-meta">
         <div class="latest-top">
           <span class="latest-tag mono">
-            {{ rec.source === 'conveyor' ? 'BANT #' + rec.track_id : 'MANUEL TEST' }}
+            {{ rec.source === 'conveyor' ? i18n.t().sourceBelt + ' #' + rec.track_id : i18n.t().sourceManual }}
           </span>
           <span class="verdict-pill" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
-            {{ rec.is_defective ? 'KUSURLU' : 'SAĞLAM' }}
+            {{ rec.is_defective ? i18n.t().verdictDefective : i18n.t().verdictGood }}
           </span>
           <span class="latest-time mono">{{ rec.inference_ms.toFixed(1) }} ms</span>
         </div>
         <div class="score-meter-row">
-          <span class="score-text mono">Kusur Skoru: <strong>{{ rec.anomaly_score.toFixed(3) }}</strong></span>
+          <span class="score-text mono">
+            {{ i18n.t().defectScoreLabel }} <strong>{{ rec.anomaly_score.toFixed(3) }}</strong>
+          </span>
           <div class="score-bar-track">
             <div
               class="score-bar-fill"

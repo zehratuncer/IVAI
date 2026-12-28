@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { IvaiApiService } from './services/ivai-api.service';
+import { I18nService } from './services/i18n.service';
 import {
   HealthResponse,
   InspectionRecord,
@@ -27,6 +28,7 @@ import { InspectionDetailModalComponent } from './components/inspection-detail-m
 })
 export class App implements OnInit, OnDestroy {
   private readonly api = inject(IvaiApiService);
+  readonly i18n = inject(I18nService);
   private wsSub: Subscription | null = null;
   private statusTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -97,9 +99,7 @@ export class App implements OnInit, OnDestroy {
       error: () => {
         this.apiOnline.set(false);
         this.health.set(null);
-        this.lastSyncError.set(
-          'FastAPI sunucusuna (127.0.0.1:8000) ulaşılamıyor. Backend servisini başlattığınızdan emin olun.'
-        );
+        this.lastSyncError.set(this.i18n.t().backendUnreachable);
       },
     });
 

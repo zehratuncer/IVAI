@@ -1,5 +1,6 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { IvaiApiService } from '../../services/ivai-api.service';
+import { I18nService } from '../../services/i18n.service';
 import { InspectionRecord } from '../../models/inspection.model';
 
 type ViewMode = 'overlay' | 'heatmap' | 'original';
@@ -12,6 +13,7 @@ type ViewMode = 'overlay' | 'heatmap' | 'original';
 })
 export class ManualInspectorComponent {
   readonly api = inject(IvaiApiService);
+  readonly i18n = inject(I18nService);
 
   readonly threshold = input<number>(0.5);
   readonly apiOnline = input<boolean>(false);
@@ -53,7 +55,7 @@ export class ManualInspectorComponent {
 
   analyzeFile(file: File): void {
     if (!this.apiOnline()) {
-      this.errorMsg.set('Backend bağlantısı kapalı olduğu için analiz yapılamıyor.');
+      this.errorMsg.set(this.i18n.t().offlineAnalyzeError);
       return;
     }
 
@@ -69,7 +71,7 @@ export class ManualInspectorComponent {
       },
       error: (err) => {
         this.isAnalyzing.set(false);
-        this.errorMsg.set(err?.error?.detail ?? 'Görüntü analizi sırasında bir hata oluştu.');
+        this.errorMsg.set(err?.error?.detail ?? this.i18n.t().analyzeError);
       },
     });
   }

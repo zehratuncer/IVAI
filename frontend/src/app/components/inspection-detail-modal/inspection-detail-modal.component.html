@@ -5,16 +5,16 @@
       <header class="modal-header">
         <div class="modal-title-group">
           <span class="verdict-pill" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
-            {{ rec.is_defective ? '⚠ KUSURLU ÜRÜN' : '✓ SAĞLAM ÜRÜN' }}
+            {{ rec.is_defective ? i18n.t().modalDefectBadge : i18n.t().modalGoodBadge }}
           </span>
           <h3>
-            Kayıt <span class="mono">#{{ rec.id }}</span>
+            {{ i18n.t().modalRecord }} <span class="mono">#{{ rec.id }}</span>
             <span class="src-tag mono">
-              ({{ rec.source === 'conveyor' ? 'Üretim Bandı #' + rec.track_id : 'Manuel Fotoğraf Testi' }})
+              ({{ rec.source === 'conveyor' ? i18n.t().modalConveyorSource + ' #' + rec.track_id : i18n.t().modalManualSource }})
             </span>
           </h3>
         </div>
-        <button type="button" class="close-btn" (click)="closed.emit()" aria-label="Kapat">
+        <button type="button" class="close-btn" (click)="closed.emit()" aria-label="Close">
           ✕
         </button>
       </header>
@@ -22,52 +22,56 @@
       <!-- 3'lü Yan Yana Karşılaştırma -->
       <div class="triptych">
         <figure class="img-box">
-          <figcaption>1. Orijinal Kırpılmış Şişe</figcaption>
-          <img [src]="api.resolveMediaUrl(rec.original_url)" alt="Orijinal şişe" />
+          <figcaption>{{ i18n.t().modalCap1 }}</figcaption>
+          <img [src]="api.resolveMediaUrl(rec.original_url)" alt="Original bottle" />
         </figure>
 
         <figure class="img-box">
-          <figcaption>2. PatchCore Isı Haritası (Heatmap)</figcaption>
-          <img [src]="api.resolveMediaUrl(rec.heatmap_url)" alt="PatchCore ısı haritası" />
+          <figcaption>{{ i18n.t().modalCap2 }}</figcaption>
+          <img [src]="api.resolveMediaUrl(rec.heatmap_url)" alt="PatchCore heatmap" />
         </figure>
 
         <figure class="img-box highlight" [class.defect]="rec.is_defective">
-          <figcaption>3. Kusur Bindirme &amp; Kontur</figcaption>
-          <img [src]="api.resolveMediaUrl(rec.overlay_url)" alt="Bindirme görünümü" />
+          <figcaption>{{ i18n.t().modalCap3 }}</figcaption>
+          <img [src]="api.resolveMediaUrl(rec.overlay_url)" alt="Defect overlay" />
         </figure>
       </div>
 
       <!-- Teknik Detay Kartları -->
       <div class="meta-grid">
         <div class="meta-item">
-          <span>Kusur Skoru</span>
+          <span>{{ i18n.t().modalMetaScore }}</span>
           <strong class="mono" [class.text-defect]="rec.is_defective" [class.text-good]="!rec.is_defective">
             {{ rec.anomaly_score.toFixed(4) }}
           </strong>
         </div>
         <div class="meta-item">
-          <span>Karar Eşiği (Margin)</span>
+          <span>{{ i18n.t().modalMetaThreshold }}</span>
           <strong class="mono">{{ rec.threshold.toFixed(2) }} ({{ marginText(rec) }})</strong>
         </div>
         <div class="meta-item">
-          <span>YOLO Tespit Güveni</span>
+          <span>{{ i18n.t().modalMetaYolo }}</span>
           <strong class="mono">%{{ (rec.yolo_confidence * 100).toFixed(1) }}</strong>
         </div>
         <div class="meta-item">
-          <span>GPU Analiz Süresi</span>
+          <span>{{ i18n.t().modalMetaGpu }}</span>
           <strong class="mono">{{ rec.inference_ms.toFixed(1) }} ms</strong>
         </div>
         <div class="meta-item">
-          <span>Tarih / Saat</span>
+          <span>{{ i18n.t().modalMetaDate }}</span>
           <strong class="mono">{{ formatDateTime(rec.created_at) }}</strong>
         </div>
       </div>
 
       <footer class="modal-footer">
         <span class="color-legend">
-          Isı Haritası Renk Skalası: <strong>Mavi</strong> = Normal Doku • <strong>Sarı / Kırmızı</strong> = Anomali (Kırık, Çatlak veya Leke)
+          {{ i18n.t().modalLegendPrefix }}
+          <strong>{{ i18n.t().modalLegendBlue }}</strong> {{ i18n.t().modalLegendBlueDesc }}
+          <strong>{{ i18n.t().modalLegendRed }}</strong> {{ i18n.t().modalLegendRedDesc }}
         </span>
-        <button type="button" class="btn-close-footer" (click)="closed.emit()">Kapat (ESC)</button>
+        <button type="button" class="btn-close-footer" (click)="closed.emit()">
+          {{ i18n.t().modalClose }}
+        </button>
       </footer>
     </div>
   </div>

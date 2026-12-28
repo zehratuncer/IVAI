@@ -1,8 +1,8 @@
 <section class="panel-card history-card">
   <div class="panel-header">
     <div class="header-left">
-      <h2>Kalite Kontrol Geçmişi</h2>
-      <span class="sub-hint">Detaylı orijinal + ısı haritası karşılaştırması için herhangi bir satıra tıkla</span>
+      <h2>{{ i18n.t().historyTitle }}</h2>
+      <span class="sub-hint">{{ i18n.t().historySub }}</span>
     </div>
 
     <div class="toolbar-right">
@@ -12,7 +12,7 @@
           [class.active]="activeFilter() === 'ALL'"
           (click)="activeFilter.set('ALL')"
         >
-          Tümü ({{ records().length }})
+          {{ i18n.t().filterAll }} ({{ records().length }})
         </button>
         <button
           type="button"
@@ -20,7 +20,7 @@
           [class.active]="activeFilter() === 'GOOD'"
           (click)="activeFilter.set('GOOD')"
         >
-          Sağlam ({{ goodCount() }})
+          {{ i18n.t().filterGood }} ({{ goodCount() }})
         </button>
         <button
           type="button"
@@ -28,7 +28,7 @@
           [class.active]="activeFilter() === 'DEFECTIVE'"
           (click)="activeFilter.set('DEFECTIVE')"
         >
-          Kusurlu ({{ defectCount() }})
+          {{ i18n.t().filterDefect }} ({{ defectCount() }})
         </button>
       </div>
 
@@ -38,7 +38,7 @@
         [disabled]="filteredRecords().length === 0"
         (click)="exportCsv()"
       >
-        ⬇ CSV Rapor
+        ⬇ {{ i18n.t().btnCsv }}
       </button>
 
       <button
@@ -47,7 +47,7 @@
         [disabled]="records().length === 0"
         (click)="clearRequested.emit()"
       >
-        🗑 Temizle
+        🗑 {{ i18n.t().btnClear }}
       </button>
     </div>
   </div>
@@ -57,14 +57,14 @@
       <table class="history-table">
         <thead>
           <tr>
-            <th>Önizleme</th>
-            <th>Kayıt / Kaynak</th>
-            <th>Karar</th>
-            <th>Kusur Skoru (Eşik)</th>
-            <th>YOLO Güven</th>
-            <th>GPU Süre</th>
-            <th>Saat</th>
-            <th>Detay</th>
+            <th>{{ i18n.t().colPreview }}</th>
+            <th>{{ i18n.t().colRecord }}</th>
+            <th>{{ i18n.t().colVerdict }}</th>
+            <th>{{ i18n.t().colScore }}</th>
+            <th>{{ i18n.t().colYolo }}</th>
+            <th>{{ i18n.t().colGpuTime }}</th>
+            <th>{{ i18n.t().colTime }}</th>
+            <th>{{ i18n.t().colDetail }}</th>
           </tr>
         </thead>
         <tbody>
@@ -78,7 +78,7 @@
                   class="row-thumb"
                   [class.defect]="rec.is_defective"
                   [src]="api.resolveMediaUrl(rec.overlay_url)"
-                  alt="Şişe önizleme"
+                  alt="Bottle preview"
                   loading="lazy"
                 />
               </td>
@@ -86,13 +86,13 @@
                 <div class="id-cell">
                   <strong class="mono">#{{ rec.id }}</strong>
                   <span class="source-chip mono">
-                    {{ rec.source === 'conveyor' ? 'BANT #' + rec.track_id : 'MANUEL' }}
+                    {{ rec.source === 'conveyor' ? i18n.t().sourceBelt + ' #' + rec.track_id : i18n.t().sourceManualShort }}
                   </span>
                 </div>
               </td>
               <td>
                 <span class="status-badge" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
-                  {{ rec.is_defective ? 'KUSURLU' : 'SAĞLAM' }}
+                  {{ rec.is_defective ? i18n.t().verdictDefective : i18n.t().verdictGood }}
                 </span>
               </td>
               <td>
@@ -120,7 +120,7 @@
                   class="btn-inspect"
                   (click)="$event.stopPropagation(); recordSelected.emit(rec)"
                 >
-                  🔍 İncele
+                  🔍 {{ i18n.t().btnInspect }}
                 </button>
               </td>
             </tr>
@@ -130,9 +130,9 @@
     } @else {
       <div class="empty-table">
         @if (records().length === 0) {
-          Henüz kayıtlı kalite kontrol sonucu yok. Canlı bandı başlat veya sağdan fotoğraf yükle.
+          {{ i18n.t().emptyHistory }}
         } @else {
-          Seçili filtreye uygun kayıt bulunamadı.
+          {{ i18n.t().emptyFiltered }}
         }
       </div>
     }
