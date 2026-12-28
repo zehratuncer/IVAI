@@ -38,3 +38,8 @@ frontend/.angular/
 Thumbs.db
 *.log
 *.lnk
+
+# Yerel planlama ve çalışma notları (GitHub'da gizli tutulur)
+PLAN.md
+TODO.md
+Proje.txt
