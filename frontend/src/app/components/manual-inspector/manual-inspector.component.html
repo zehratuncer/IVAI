@@ -1,0 +1,90 @@
+<section class="panel-card manual-card">
+  <div class="panel-header">
+    <h2>Manuel Fotoğraf Testi</h2>
+    <span class="badge-chip mono">Eşik: {{ threshold().toFixed(2) }}</span>
+  </div>
+
+  <div class="manual-body">
+    <!-- Sürükle-Bırak Yükleme Alanı -->
+    <label
+      class="dropzone"
+      [class.dragging]="isDragging()"
+      [class.disabled]="!apiOnline() || isAnalyzing()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <input
+        type="file"
+        accept="image/png,image/jpeg"
+        [disabled]="!apiOnline() || isAnalyzing()"
+        (change)="onFileSelected($event)"
+      />
+      @if (isAnalyzing()) {
+        <div class="spinner"></div>
+        <strong>GPU Analiz Ediyor...</strong>
+        <span>PatchCore kusur haritası hesaplanıyor</span>
+      } @else {
+        <span class="drop-icon">📤</span>
+        <strong>Şişe Fotoğrafı Sürükle veya Seç</strong>
+        <span>PNG / JPG • MVTec test görselleriyle anında dene</span>
+      }
+    </label>
+
+    @if (errorMsg(); as err) {
+      <div class="error-box">{{ err }}</div>
+    }
+
+    <!-- Analiz Sonucu -->
+    @if (result(); as rec) {
+      <div class="result-card" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
+        <div class="result-header">
+          <div class="verdict-block">
+            <span class="verdict-badge" [class.defect]="rec.is_defective" [class.good]="!rec.is_defective">
+              {{ rec.is_defective ? '⚠ KUSURLU' : '✓ SAĞLAM' }}
+            </span>
+            <span class="mono score-big">Skor: {{ rec.anomaly_score.toFixed(3) }}</span>
+          </div>
+          <span class="mono ms-pill">{{ rec.inference_ms.toFixed(1) }} ms</span>
+        </div>
+
+        <!-- Görünüm Modu Sekmeleri -->
+        <div class="view-tabs">
+          <button
+            type="button"
+            [class.active]="activeView() === 'overlay'"
+            (click)="activeView.set('overlay')"
+          >
+            Bindirme (Kontur)
+          </button>
+          <button
+            type="button"
+            [class.active]="activeView() === 'heatmap'"
+            (click)="activeView.set('heatmap')"
+          >
+            Isı Haritası
+          </button>
+          <button
+            type="button"
+            [class.active]="activeView() === 'original'"
+            (click)="activeView.set('original')"
+          >
+            Orijinal
+          </button>
+        </div>
+
+        <div class="result-image-frame">
+          <img [src]="currentImageUrl(rec)" alt="Analiz görseli" />
+        </div>
+      </div>
+    } @else {
+      <div class="empty-hint">
+        <p>
+          <strong>İpucu:</strong> <code>backend/data/mvtec/bottle/test/</code> altındaki
+          <em>good</em>, <em>broken_large</em>, <em>broken_small</em> veya <em>contamination</em>
+          fotoğraflarından herhangi birini buraya sürükleyip 80 ms içinde ısı haritasını görebilirsin!
+        </p>
+      </div>
+    }
+  </div>
+</section>

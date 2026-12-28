@@ -241,13 +241,18 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **Tip Güvenli Sözleşme (Pydantic ↔ TypeScript):** Backend'deki Python şemalarıyla frontend'deki TypeScript `interface`'lerini birebir eşleştirerek *"alan adını yanlış yazdım"* türü çalışma zamanı hatalarını en baştan engelledik.
   - **Otomatik Yeniden Bağlanan WebSocket:** FastAPI sunucusunu yeniden başlattığında Angular 3 saniye sonra WebSocket'e kendiliğinden tekrar bağlanır; kullanıcıya sayfa yeniletmeye gerek kalmaz.
 
-### - [ ] Adım 6.2: Canlı Bant İzleme, KPI Kartları ve Manuel Test Alanı
+### - [x] Adım 6.2: Canlı Bant İzleme, KPI Kartları ve Manuel Test Alanı
 - **Ne Yapılacak?**
   Canlı kamera akışı ekranını, anlık KPI kartlarını (Toplam Şişe, Sağlam, Kusurlu, Hata Oranı %), başlat/durdur/eşik ayarı kontrollerini ve sürükle-bırak fotoğraf test ekranını yapacağız.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - İki modüler standalone Angular bileşeni oluşturduk:
+    1. [conveyor-monitor.component.ts](frontend/src/app/components/conveyor-monitor/conveyor-monitor.component.ts) — Canlı MJPEG video ekranı, yanıp sönen `CANLI DENETİM` göstergesi, canlı FPS / kare sayacı / ilerleme çubuğu, **Bandı Başlat / Duraklat / Başa Sar / Sıfırla & Temizle** butonları, **`0.5x - 2.0x`** hız seçici, döngü anahtarı, canlı **Kusur Eşiği (Threshold)** sürgüsü (`0.20 - 0.85`) ve kontrol edilen son şişenin anlık skor/ısı haritası bildirim şeridi.
+    2. [manual-inspector.component.ts](frontend/src/app/components/manual-inspector/manual-inspector.component.ts) — Sürükle-bırak veya dosya seçerek tekil şişe fotoğrafı yükleme, GPU analiz göstergesi ve sonucu **Bindirme (Kontur) / Isı Haritası / Orijinal** sekmeleriyle anında inceleme paneli.
+  - [app.ts](frontend/src/app/app.ts) üzerinden her iki bileşeni WebSocket (`/ws/events`) ile bağladık: banttan geçen veya manuel yüklenen her şişe KPI kartlarını (Toplam, Sağlam, Kusurlu, Hata Oranı, Ort. GPU süresi) **sayfa yenilemeden anında** güncelliyor.
+  - `npm run build` sıfır hata ve sıfır uyarı ile geçti!
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **Bileşen Tabanlı Mimari (Smart vs. Dumb Components):** Tüm kodları tek dosyaya yığmak yerine, ana `App` bileşeni veriyi/API'yi yönetiyor (*Smart*), alt bileşenler (`ConveyorMonitorComponent`, `ManualInspectorComponent`) ise Angular `input()` / `output()` sinyalleriyle temiz ve yeniden kullanılabilir biçimde çalışıyor.
+  - **Canlı Eşik Ayarı (Human-in-the-Loop):** Gerçek fabrikalarda kalite mühendisleri üretim hassasiyetine göre karar eşiğini (`threshold`) canlı ayarlar. Sürgüyü `0.25`'e çekip sağlam şişeleri bile nasıl alarm verdiğini, `0.75`'e çekip küçük kusurlara nasıl tolerans gösterdiğini gözünle test edebilirsin!
 
 ### - [ ] Adım 6.3: Kalite Kontrol Geçmişi, Isı Haritası İnceleme ve Grafikler
 - **Ne Yapılacak?**
