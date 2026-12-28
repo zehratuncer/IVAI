@@ -169,13 +169,22 @@ Her adım tamamlandığında işaretlenecek (`[x]`) ve altına **ne yaptığım�
   - **`mAP@50` ve `mAP@50-95` nedir?** **mAP** (*mean Average Precision*), nesne tespitinde kutunun hem doğru sınıfta hem de gerçek nesnenin tam üstünde (**IoU** — kesişim/birleşim oranı) olup olmadığını ölçer. `mAP@50-95 = %100` demek, YOLO'nun çizdiği kutuların şişelere milimetrik oturduğu anlamına gelir!
   - **GTX 1650 için `amp=False` detayı:** Turing mimarili GTX 16xx kartlarda yarı hassasiyet (`FP16 / AMP`) bazen `NaN` kayıp üretebiliyor; tam hassasiyet (`FP32`) kullanarak sıfır hata ve sadece `~2.2 GB VRAM` ile tertemiz eğittik.
 
-### - [ ] Adım 4.3: Birleşik AI Kalite Kontrol Hattı (`pipeline.py`)
+### - [x] Adım 4.3: Birleşik AI Kalite Kontrol Hattı (`pipeline.py`)
 - **Ne Yapılacak?**
   OpenCV + YOLO + PatchCore üçlüsünü tek bir sınıfta birleştireceğiz: Video akışından kare okuyacak, YOLO ile şişeyi bulacak, şişe kontrol çizgisinden (trigger zone) geçerken kırpıp PatchCore'a gönderecek ve sonucu + ısı haritasını üretecek.
 - **Ne Yaptık?**
-  _Henüz yapılmadı._
+  - [backend/ml/pipeline.py](backend/ml/pipeline.py) içinde hem FastAPI'nin doğrudan kullanabileceği `QualityInspectionPipeline` sınıfını hem de uçtan uca video testini yazdık ve çalıştırdık.
+  - 24 şişelik (`1895` HD kare) `conveyor_demo.mp4` videosundaki uçtan uca sonuçlar:
+    - **Şişe Takibi & Sayımı:** **`24/24`** (sıfır kaçırma, sıfır çift sayım!)
+    - **Doğru Karar Oranı:** **`24/24 (%100.00)`** — `good`, `broken_large`, `broken_small` ve `contamination` sınıflarının tamamı hatasız ayrıldı!
+    - **Canlı İşlem Hızı (GPU):** Ortalama **`45.3 FPS`** (30 FPS gerçek zamanlı HD videodan daha hızlı! PatchCore tekil kontrol süresi `~65 ms`).
+    - Kusurlu şişelerin üzerine PatchCore ısı haritası **hareket halindeyken canlı olarak** bindirildi!
+  - Çıktılar: `backend/outputs/06_inspected_demo.mp4` (işaretli HD demo video) ve `backend/outputs/06_pipeline_showcase.png` (vitrin kareleri).
 - **Neden Yaptık? / Ne Öğrendik?**
-  _Adım tamamlandığında doldurulacak._
+  - **İki Aşamalı Mimari (Cascade Pipeline — YOLO → PatchCore):** YOLO çok hızlıdır (~13 ms) ve tüm karede *"Şişe nerede?"* sorusunu cevaplar. PatchCore daha detaylıdır (~65 ms) ve sadece YOLO'nun bulup kırptığı şişeye bakarak *"Kusur var mı?"* der. Bu iş bölümü sayesinde tüm sistem **45 FPS** canlı çalışabildi!
+  - **Nesne Takibi (Centroid Tracking) + Tetikleme Çizgisi (Trigger Zone):** Aynı şişe ekranda 60+ kare boyunca kalır. Merkez koordinatlarını takip ederek her şişeye benzersiz ID (`#1, #2...`) verdik ve sadece kameranın ortasındaki **Kontrol Çizgisinden** geçerken PatchCore'u **tam 1 kez** tetikledik — gerçek fabrikalardaki optik sensör mantığının birebir aynısı!
+  - **Kırpma Hizalaması (`crop_bottle_for_patchcore`):** YOLO'nun bulduğu kutuyu metal raylardan arındırıp MVTec'in beyaz arka planlı kare oranına (`1.18x`) oturtarak kırptık. Video sıkıştırmasına rağmen `24/24 (%100)` tutmasının sırrı bu **Domain Hizalaması**dır!
+  - **GPU Isınması (Warm-up):** Yapay zekâ modelleri ilk karede CUDA bellek ayırdığı için yavaş başlar; başlangıçta tek bir sahte kareyle `_warmup()` yaparak ilk gerçek şişede bile gecikmesiz çalışma sağladık.
 
 ---
 
